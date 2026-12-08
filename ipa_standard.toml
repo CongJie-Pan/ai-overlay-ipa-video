@@ -1,0 +1,25 @@
+# 計畫統一規格（所有組員、所有 IPA 版本共用）。不要在這裡改個別影片的設定；
+# 個別影片寫在自己的 config.toml。config.toml 若改到下列數值，run.py 會提醒「偏離統一規格」。
+# 要改統一規格，請由負責人改這個檔案並升級 SKILL.md 的版本號。
+
+[voice]
+lufs = -16            # 配音整體響度（LUFS）；true peak 上限 -1.5 dBTP
+
+[character]
+height_A = 215        # 做法 A（Q 版、簡單卡通）角色高度 px（以 1280×720 為準）
+height_B = 300        # 做法 B（半身老師）角色高度 px
+right    = 10         # 角色離右邊 px
+bottom   = 6          # 角色離下邊 px
+
+[subtitles]
+size     = 60
+marginv  = 95
+marginr  = 120
+maxchars = 13
+
+[sources]
+# 計畫影片清單（Google 試算表，需設為「知道連結的任何人都可檢視」）
+sheet_id = "1_mSH2ClH5LsYYLnvdI0wqIoemNhT2KabYFjg_B7Cpio"
+sheet_gid = "0"
+# 試算表若加了這一欄，放「去字幕背景」影片的共用連結，組員就從這裡下載背景
+background_column = "去字幕背景"

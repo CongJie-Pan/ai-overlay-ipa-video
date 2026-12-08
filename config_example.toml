@@ -1,0 +1,31 @@
+# 複製到你的角色資料夾（例如 dev\V038試作\機器人Q版\config.toml）再修改。
+# 相對路徑以這個檔案所在的資料夾為準。Windows 路徑請用單引號：'D:\資料夾\檔案.mp4'
+
+member     = '王小明'                           # 你的名字（共用雲端資料夾用）
+video_id   = 'V038'                             # 計畫影片清單的 Video_ID（自動讀 Google 試算表）
+video      = '../V038_原片_完整.mp4'            # 含原旁白的原片（只在還沒有 script.json 時用來轉錄）
+background = '../V038_原片_完整_mute_no_sub.mp4' # 去聲音、去字幕的背景
+script     = 'script.json'                      # 逐句時間表＋改寫台詞（new）
+voice_dir  = 'voice'                            # s01.mp3、s02.mp3…
+out_dir    = 'out'                              # 中間檔
+output     = 'V038_機器人Q版.mp4'               # 成品
+method     = 'A'                                # A：單張圖程式驅動嘴型；B：AI 說話影片＋DTW 對嘴
+# duration = 76.1                               # 不填就用背景影片長度
+
+[character]
+base   = '綠幕角色圖.png'   # 做法 A：純綠幕角色圖
+height = 215                # 角色高度（px，以 1280×720 為準）；Q 版 215、半身老師 300
+# 做法 B 改用下面兩行：
+# groups = 'groups.json'    # [{"clip": "片段/c0.mp4", "ids": [1, 2]}, …]，clip 路徑相對 groups.json
+# crop   = '330,950,30,720' # 角色在 Veo 畫面中的範圍 x0,x1,y0,y1
+
+[voice]
+lufs = -16                  # 統一響度；做研究比較時所有版本請用同一個值
+
+[subtitles]
+size     = 60
+marginv  = 95
+marginr  = 120
+maxchars = 13
+# font     = 'Microsoft JhengHei'  # 不填就依作業系統自動選
+# fontsdir = 'C:\Windows\Fonts'
