@@ -3,10 +3,11 @@
 把下列每段存成同名檔案。
 
 ## pyproject.toml
+
 ```toml
 [project]
 name = "ai-overlay-ipa-video"
-version = "0.5.0"
+version = "0.6.0"
 description = "Overlay a talking IPA character, new voice and new subtitles on a lesson video"
 requires-python = ">=3.11"
 dependencies = [
@@ -26,6 +27,7 @@ package = false
 ```
 
 ## ipa_standard.toml
+
 ```toml
 # 計畫統一規格（所有組員、所有 IPA 版本共用）。不要在這裡改個別影片的設定；
 # 個別影片寫在自己的 config.toml。config.toml 若改到下列數值，run.py 會提醒「偏離統一規格」。
@@ -55,6 +57,7 @@ background_column = "去字幕背景"
 ```
 
 ## config_example.toml
+
 ```toml
 # 複製到你的角色資料夾（例如 dev\V038試作\機器人Q版\config.toml）再修改。
 # 相對路徑以這個檔案所在的資料夾為準。Windows 路徑請用單引號：'D:\資料夾\檔案.mp4'
@@ -90,6 +93,7 @@ maxchars = 13
 ```
 
 ## scripts/check_env.py
+
 ```python
 #!/usr/bin/env python3
 """Check that this computer can run the workflow. Run first:  uv run scripts/check_env.py"""
@@ -129,6 +133,7 @@ sys.exit(0 if ok else 1)
 ```
 
 ## scripts/common.py
+
 ```python
 """Shared helpers: OS-aware fonts, ffmpeg filter path escaping, ffprobe duration."""
 import os, sys, json, shutil, subprocess, platform
@@ -178,6 +183,7 @@ def duration(video):
 ```
 
 ## scripts/compose.py
+
 ```python
 #!/usr/bin/env python3
 """Final video: background (original without sound and burned-in subtitles)
@@ -202,7 +208,77 @@ subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", a.bg, "-i", a.overlay, "-i"
 print("wrote", a.out)
 ```
 
+## scripts/layout_phrases.py
+
+```python
+#!/usr/bin/env python3
+"""Lay out a voice track phrase by phrase (method C: replacing an on-screen presenter).
+Usage: layout_phrases.py phrases.json VOICE_DIR OUT_DIR --dur 64.2 [--lufs -16] [--gap 0.12]
+
+phrases.json:
+{
+ "groups": [ {"name": "鏡頭2", "start": 34.40, "end": 48.45}, ... ],     # one per segment / shot
+ "phrases": [ {"id": 1, "group": "鏡頭2", "t": "嘿！", "at": 34.45}, ... ]  # at = original phrase onset (s)
+}
+VOICE_DIR has p01.mp3, p02.mp3 … (one file per phrase id; split sentences at commas!).
+Each phrase starts at max(its "at", previous phrase end + gap); if a group would run past its
+"end", the whole group is sped up evenly (ffmpeg atempo, never librosa stretch) until it fits.
+Writes OUT_DIR/voice.wav (two-pass loudnorm, -16 LUFS, -1.5 dBTP) and OUT_DIR/placed.json
+(vstart/vend per phrase, usable by make_subs.py).
+"""
+import os, json, glob, argparse, subprocess, tempfile
+import numpy as np, librosa, soundfile as sf
+import common  # utf-8 console on Windows
+from common import need_ffmpeg
+
+ap = argparse.ArgumentParser(); ap.add_argument("phrases"); ap.add_argument("voice_dir"); ap.add_argument("out")
+ap.add_argument("--dur", type=float, required=True); ap.add_argument("--lufs", type=float, default=-16)
+ap.add_argument("--gap", type=float, default=0.12)
+a = ap.parse_args(); need_ffmpeg(); SR = 48000; tmp = tempfile.mkdtemp(); os.makedirs(a.out, exist_ok=True)
+C = json.load(open(a.phrases, encoding="utf-8")); P = {p["id"]: p for p in C["phrases"]}
+
+def load(i):
+    f = (sorted(glob.glob(os.path.join(a.voice_dir, f"p{i:02d}.*"))) or [None])[0]
+    if not f: raise SystemExit(f"缺少配音檔 p{i:02d}.mp3（{P[i]['t']}）")
+    y, _ = librosa.load(f, sr=SR, mono=True); return librosa.effects.trim(y, top_db=35)[0]
+
+def tempo(y, r):
+    if r <= 1.001: return y
+    i, o = os.path.join(tmp, "a.wav"), os.path.join(tmp, "b.wav"); sf.write(i, y, SR)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", i, "-af", f"atempo={r:.4f}", o], check=True)
+    return librosa.load(o, sr=SR)[0]
+
+Y = {i: load(i) for i in P}
+track = np.zeros(int(a.dur * SR), np.float32); placed = []
+for g in C["groups"]:
+    ids = [p["id"] for p in C["phrases"] if p["group"] == g["name"]]
+    def lay(r):
+        out, t = [], g["start"]
+        for i in ids:
+            st = max(P[i]["at"], t if out else g["start"]); d = len(Y[i]) / SR / r
+            out.append((i, st, st + d)); t = st + d + a.gap
+        return out
+    r = 1.0
+    while ids and lay(r)[-1][2] > g["end"] and r < 1.6: r += 0.01
+    print(f'{g["name"]}: tempo {r:.2f}' + (" ⚠ 超過 1.25 會聽起來太趕，請縮短台詞" if r > 1.25 else ""))
+    for i, st, _ in lay(r):
+        y = tempo(Y[i], r); s = int(st * SR); track[s:s + len(y)] += y[:len(track) - s]
+        placed.append({"id": i, "group": g["name"], "orig": P[i]["t"], "new": P[i].get("sub", P[i]["t"]),
+                       "vstart": round(st, 3), "vend": round(st + len(y) / SR, 3)})
+        print(f'   {st:6.2f}-{st + len(y) / SR:6.2f}  {P[i]["t"]}')
+raw = os.path.join(tmp, "raw.wav"); sf.write(raw, track, SR, subtype="FLOAT")
+ln = f"loudnorm=I={a.lufs}:TP=-1.5:LRA=11"
+txt = subprocess.run(["ffmpeg", "-hide_banner", "-i", raw, "-af", ln + ":print_format=json", "-f", "null", "-"], capture_output=True, text=True).stderr
+m = json.loads(txt[txt.rindex("{"):txt.rindex("}") + 1])
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af",
+                f"{ln}:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true",
+                "-ar", "48000", "-c:a", "pcm_s16le", os.path.join(a.out, "voice.wav")], check=True)
+json.dump(placed, open(os.path.join(a.out, "placed.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+print("wrote", os.path.join(a.out, "voice.wav"))
+```
+
 ## scripts/lookup_video.py
+
 ```python
 #!/usr/bin/env python3
 """Look up one Video_ID in the project video list (Google Sheet, read live; falls back to a local xlsx).
@@ -260,6 +336,7 @@ if __name__ == "__main__":
 ```
 
 ## scripts/make_subs.py
+
 ```python
 #!/usr/bin/env python3
 """Burn-in subtitle file (ASS) from placed.json, using the "new" text (falls back to "orig").
@@ -313,7 +390,51 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 print(len(cues), "cues")
 ```
 
+## scripts/paste_labels.py
+
+```python
+#!/usr/bin/env python3
+"""Paste the original video's on-screen graphics (labels, icons) back onto an AI-edited shot.
+AI video edits redraw the whole frame and drop burned-in graphics such as the 觀察/提問/假設 labels.
+Only pixels that differ from the plain background are pasted, so no visible rectangle is left.
+Usage: paste_labels.py EDITED.mp4 ORIGINAL_SAME_SHOT.mp4 OUT.mp4 --box 1130,140,1280,570 --plate 2,8.5 [--thr 18]
+  --box   x0,y0,x1,y1 of the graphics area, in the 1280x720 frame
+  --plate t0,t1 seconds (within the shot) when that area shows only background (no graphics)
+Both videos must be the same shot, same length, 1280x720 and 24 fps (convert first with ffmpeg).
+"""
+import argparse, subprocess, os, tempfile
+import cv2, numpy as np
+import common  # utf-8 console on Windows
+
+ap = argparse.ArgumentParser(); ap.add_argument("edited"); ap.add_argument("orig"); ap.add_argument("out")
+ap.add_argument("--box", required=True); ap.add_argument("--plate", required=True); ap.add_argument("--thr", type=float, default=18)
+a = ap.parse_args()
+x0, y0, x1, y1 = map(int, a.box.split(",")); p0, p1 = map(float, a.plate.split(","))
+def frames(p):
+    c = cv2.VideoCapture(p); L = []
+    while True:
+        ok, f = c.read()
+        if not ok: break
+        L.append(f)
+    return L
+E, O = frames(a.edited), frames(a.orig); n = min(len(E), len(O))
+if abs(len(E) - len(O)) > 2: print(f"⚠ 兩支影片格數不同（{len(E)} vs {len(O)}），請確認是同一個鏡頭、同為 24 fps")
+plate = np.median(np.stack([O[i][y0:y1, x0:x1] for i in range(int(p0 * 24), int(p1 * 24), 6)]), axis=0).astype(np.float32)
+tmp = os.path.join(tempfile.mkdtemp(), "t.mp4")
+w = cv2.VideoWriter(tmp, cv2.VideoWriter_fourcc(*"mp4v"), 24, (E[0].shape[1], E[0].shape[0]))
+for i in range(n):
+    f = E[i].copy(); o = O[i][y0:y1, x0:x1].astype(np.float32)
+    m = (np.abs(o - plate).max(axis=2) > a.thr).astype(np.uint8) * 255
+    m = cv2.GaussianBlur(cv2.dilate(m, np.ones((5, 5), np.uint8)), (9, 9), 0).astype(np.float32)[..., None] / 255
+    f[y0:y1, x0:x1] = (o * m + f[y0:y1, x0:x1].astype(np.float32) * (1 - m)).astype(np.uint8)
+    w.write(f)
+w.release()
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", tmp, "-c:v", "libx264", "-crf", "16", "-pix_fmt", "yuv420p", a.out], check=True)
+print("wrote", a.out)
+```
+
 ## scripts/place_voice.py
+
 ```python
 #!/usr/bin/env python3
 """Place one TTS file per sentence at the original sentence start (keeps the original rhythm).
@@ -372,6 +493,7 @@ if missing: print("缺少這些句子的配音檔:", ", ".join(f"s{m:02d}" for m
 ```
 
 ## scripts/puppet.py
+
 ```python
 #!/usr/bin/env python3
 """Method A — one character image, mouth/blink/bob drawn from the voice volume.
@@ -430,6 +552,7 @@ print("overlay.mov", W, a.height)
 ```
 
 ## scripts/run.py
+
 ```python
 #!/usr/bin/env python3
 """Run the whole workflow from one config file, or show where a project stands.
@@ -602,6 +725,7 @@ if "compose" in steps:
 ```
 
 ## scripts/transcribe.py
+
 ```python
 #!/usr/bin/env python3
 """Transcribe the original narration into sentences with timestamps (Traditional Chinese).
@@ -638,6 +762,7 @@ for s in out: print(f'{s["id"]:2d} {s["start"]:6.2f}-{s["end"]:6.2f} {s["orig"]}
 ```
 
 ## scripts/veo_lipsync.py
+
 ```python
 #!/usr/bin/env python3
 """Method B — talking clips from a video AI (e.g. Veo), mouth timing aligned to the final voice by DTW.
@@ -713,3 +838,4 @@ for n in range(N):
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", os.path.join(fd, "%05d.png"), "-c:v", "qtrle", "-pix_fmt", "argb", os.path.join(a.out, "overlay.mov")], check=True)
 print("overlay.mov", W, a.height)
 ```
+
