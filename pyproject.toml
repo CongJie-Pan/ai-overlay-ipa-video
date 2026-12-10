@@ -1,6 +1,6 @@
 [project]
 name = "ai-overlay-ipa-video"
-version = "0.4.0"
+version = "0.5.0"
 description = "Overlay a talking IPA character, new voice and new subtitles on a lesson video"
 requires-python = ">=3.11"
 dependencies = [

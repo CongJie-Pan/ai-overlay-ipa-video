@@ -6,7 +6,7 @@
 ```toml
 [project]
 name = "ai-overlay-ipa-video"
-version = "0.4.0"
+version = "0.5.0"
 description = "Overlay a talking IPA character, new voice and new subtitles on a lesson video"
 requires-python = ">=3.11"
 dependencies = [
@@ -475,7 +475,7 @@ right, bottom = STD["character"]["right"], STD["character"]["bottom"]
 
 def upload_hint():
     who = C.get("member") or "<你的名字>"
-    return (f"第 9 步：上傳到 Google 雲端硬碟：與我共用 › ☆NSTC_IPA2026 › 研究二_影片材料_實驗 › IPA影片存檔 (組員製作) › {who} › {C.get('video_id', '<影片ID>')}_<角色>\\"
+    return (f"第 10 步：上傳到 Google 雲端硬碟：與我共用 › ☆NSTC_IPA2026 › 研究二_影片材料_實驗 › IPA影片存檔 (組員製作) › {who} › {C.get('video_id', '<影片ID>')}_<角色>\\"
             "（成品 mp4、文案.md、試作紀錄、config.toml）")
 
 
@@ -532,7 +532,7 @@ def status():
         if not ok and nxt is None: nxt = (key, todo)
     if dev: print("偏離統一規格：\n  " + "\n  ".join(dev))
     if nxt: print(f"\n下一步 → {nxt[1]}")
-    else: print("\n下一步 → 第 7 步：從頭到尾看一次成品並檢查；第 8 步寫試作紀錄；" + upload_hint())
+    else: print("\n下一步 → 第 6 步：角色會說話就要做 Sync Lipsync 對嘴（見 SKILL.md）；第 8 步：從頭到尾看一次成品並檢查；第 9 步寫試作紀錄；" + upload_hint())
     return nxt[0] if nxt else "check"
 
 
@@ -598,7 +598,7 @@ if "compose" in steps:
     args = [bg, overlay, voice, ass, final, "--dur", dur, "--right", right, "--bottom", bottom]
     if sub.get("fontsdir"): args += ["--fontsdir", P(sub["fontsdir"])]
     run("compose.py", *args)
-    print(f"\n完成：{final}\n下一步 → 第 7 步：從頭到尾看一次成品並檢查；第 8 步寫試作紀錄；" + upload_hint())
+    print(f"\n完成：{final}\n下一步 → 第 6 步：角色會說話就要做 Sync Lipsync 對嘴（見 SKILL.md）；第 8 步：從頭到尾看一次成品並檢查；第 9 步寫試作紀錄；" + upload_hint())
 ```
 
 ## scripts/transcribe.py
