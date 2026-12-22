@@ -1,17 +1,16 @@
 # 組員從這裡開始
 
-建議工作環境（非強制）：Claude（AI）＋ Higgsfield Starter 方案（配音，US$15／月）＋ Google Flow／Veo（角色圖與說話影片）。
-成果由你自己負責確認；做完上傳到 Google 雲端硬碟「與我共用 › ☆NSTC_IPA2026 › 研究二_影片材料_實驗 › IPA影片存檔 (組員製作)」裡你名字的資料夾。
+對你的 AI 說這一句就好：
 
-1. 安裝（只做一次）：
-   - Windows：在本資料夾開終端機，執行 `powershell -ExecutionPolicy Bypass -File setup_windows.ps1`
-   - macOS／Linux：`bash setup_mac_linux.sh`
-   - 看到「全部通過，可以開始。」才算完成。
-2. 打開你常用的 AI（Claude、ChatGPT、Gemini、Codex…），把整個資料夾交給它；
-   不能交資料夾的 AI，就上傳 `SKILL.md` 和 `scripts_all.md`。
-3. 對它說（複製貼上）：
+> 幫我下載並使用這個技能，然後一步一步帶我做：https://github.com/CongJie-Pan/ai-overlay-ipa-video
 
-   > 請完整閱讀 SKILL.md，進入「引導模式」，一步一步帶我把〈影片 ID〉做成〈角色〉版本的 IPA 影片。
-   > 每次只給我一個步驟，等我回報結果再繼續。
+已經有這個資料夾的話，改說：
 
-之後照 AI 的指示做即可。卡住時把終端機的訊息整段貼給 AI。
+> 請讀這個資料夾的 SKILL.md，進入「引導模式」，一步一步帶我做。
+
+它會問你要做哪支影片、想要什麼角色，之後每次只給你一個步驟。
+
+- 建議用能在你電腦上執行指令的 AI（Claude Code、Codex、Antigravity），步驟最少。
+- 做到一半要換對話時，請 AI 先寫交接檔 `handoff.md`；新對話說「接著做，先讀 handoff.md」。
+- 卡住時，把畫面上的訊息整段貼給 AI。
+- 成果由你自己確認；完成後 AI 會提醒你上傳到共用雲端。

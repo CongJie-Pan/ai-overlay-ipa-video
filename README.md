@@ -6,13 +6,68 @@
 
 這不是一般的程式套件，而是一份**給 AI 讀的工作流程**（`SKILL.md`）加上一組腳本。組員把這個資料夾交給自己的 AI，AI 會進入「引導模式」，依目前進度一步一步帶著完成，不需要另外看簡報。
 
-> 目前版本：見 [`VERSION`](VERSION)。範例成果：V038〈認識槓桿〉的嚴肅男老師、Q 版機器人版本。
+> 目前版本：見 [`VERSION`](VERSION)。範例成果：V038〈認識槓桿〉、V008〈門把位置的槓桿原理〉的小梅老師、嚴肅男老師、Q 版機器人小Q。
+
+---
+
+## 🚀 開始使用：對你的 AI 說一句話
+
+把下面這句貼給你的 AI：
+
+> 幫我下載並使用這個技能，然後一步一步帶我做：https://github.com/CongJie-Pan/ai-overlay-ipa-video
+
+它會下載、安裝，再問你要做哪支影片、想要什麼角色。你只要照它給的一個一個步驟做。
+
+| 你用的 AI | 會發生什麼 |
+|---|---|
+| **Claude Code、Codex、Antigravity（Gemini）** 等能在你電腦上執行指令的 AI | 全部自動，最推薦 |
+| **Claude 的一般聊天**（網頁、桌面版、手機） | Claude 在自己的雲端環境下載，並給你一個技能檔，存起來下次就能直接用 |
+| **ChatGPT、Gemini 網頁版** | 通常不能幫你安裝。它可以引導、改寫台詞、寫提示詞；安裝和合成要你在自己的電腦執行 |
+
+想自己安裝，見下方「自己安裝」。
+
+---
+
+## 🤖 給 AI：使用者把這個網址交給你時，照這裡做
+
+使用者多半不熟程式。用繁體中文、白話說明，一次只給一件事；你能做的就直接做，不要叫他自己打指令。
+
+**1. 判斷你能做什麼**
+- 能在使用者的電腦執行指令 → 做第 2 步。
+- 只有自己的雲端沙盒（例：Claude 的一般聊天）→ 把 repo clone 到沙盒，在那裡做；如果能傳檔案給使用者，把整個資料夾（不含 `.git`）壓成 `ai-overlay-ipa-video.skill` 給他，說明存成技能後下次不用再下載。
+- 完全不能執行指令 → 不要假裝已經安裝。讀 [`SKILL.md`](https://github.com/CongJie-Pan/ai-overlay-ipa-video/raw/main/SKILL.md)，直接跳到第 4 步，需要執行的部分請使用者照「自己安裝」做。
+
+**2. 下載到你的技能資料夾**（已經有就不要重複下載，改用 `git -C <資料夾> pull --ff-only` 更新；更新失敗代表使用者改過檔案，先問他）
+
+| 你是 | 資料夾 |
+|---|---|
+| Claude Code | `~/.claude/skills/ai-overlay-ipa-video` |
+| Codex | `~/.agents/skills/ai-overlay-ipa-video` |
+| Antigravity | `~/.gemini/config/skills/ai-overlay-ipa-video` |
+| Gemini CLI | `~/.gemini/skills/ai-overlay-ipa-video` |
+| 其他，或不確定 | 目前工作資料夾裡的 `.agents/skills/ai-overlay-ipa-video` |
+
+```bash
+git clone --depth 1 https://github.com/CongJie-Pan/ai-overlay-ipa-video <資料夾>
+```
+
+電腦沒有 git 時，下載 https://github.com/CongJie-Pan/ai-overlay-ipa-video/archive/refs/heads/main.zip，解壓縮後把 `ai-overlay-ipa-video-main` 改名成 `ai-overlay-ipa-video` 放到上面的位置。
+
+**3. 安裝環境**：先告訴使用者「會在電腦安裝 uv 和 ffmpeg 兩個免費工具，約需幾分鐘」，他同意後在技能資料夾執行：
+- Windows：`powershell -ExecutionPolicy Bypass -File setup_windows.ps1`
+- macOS／Linux：`bash setup_mac_linux.sh`
+
+看到「全部通過，可以開始。」才算完成。有「缺少」就照它的提示處理；找不到剛裝好的程式時，重開終端機再跑一次。
+
+**4. 馬上開始引導，不用等重新啟動**：完整讀技能資料夾裡的 `SKILL.md`，照「引導模式」做，從開場兩個問題開始。告訴使用者技能裝在哪裡（完整路徑），以及下次只要說「幫我把 V008 做成 Q 版機器人」就能用。
+
+花點數的生成、覆蓋或刪除檔案、上傳到共用雲端之前，都要先問使用者。
 
 ---
 
 ## 特色
 
-- **不綁定特定 AI**：Claude、ChatGPT／Codex、Gemini／Gemini CLI 都能用同一份 `SKILL.md`；不能執行程式的 AI 也能負責引導與改寫。
+- **不綁定特定 AI**：Claude、ChatGPT／Codex、Gemini（Antigravity）都能用同一份 `SKILL.md`；不能執行程式的 AI 也能負責引導與改寫。
 - **每位組員環境相同**：用 [uv](https://docs.astral.sh/uv/) 與 `uv.lock` 固定 Python 3.12 和所有套件版本，一鍵安裝。
 - **研究條件一致**：響度（-16 LUFS）、角色大小與位置、字幕樣式都寫在 `ipa_standard.toml`；偏離時會提醒。
 - **AI 引導、不用簡報**：`run.py --status` 會列出進度清單和「下一步」，AI 每次只帶一個步驟；換對話、換 AI 都能接著做。
@@ -31,31 +86,18 @@
 
 ---
 
-## 快速開始（組員）
+## 自己安裝
 
-### 1. 下載
+1. 下載：`git clone https://github.com/CongJie-Pan/ai-overlay-ipa-video`，或在 GitHub 頁面按 **Code → Download ZIP** 後解壓縮。
+2. 在資料夾裡開終端機，執行（每台電腦只做一次）：
+   - Windows：`powershell -ExecutionPolicy Bypass -File setup_windows.ps1`
+   - macOS／Linux：`bash setup_mac_linux.sh`
 
-```bash
-git clone <本 repo 網址>
-```
-
-或在 GitHub 頁面按 **Code → Download ZIP** 後解壓縮。
-
-### 2. 安裝（每台電腦只做一次）
-
-- **Windows**：在資料夾空白處按右鍵 →「在終端機中開啟」，執行：
-  ```powershell
-  powershell -ExecutionPolicy Bypass -File setup_windows.ps1
-  ```
-- **macOS／Linux**：
-  ```bash
-  bash setup_mac_linux.sh
-  ```
-
-安裝程式會用 winget／Homebrew 裝好 uv 和 ffmpeg，再依 `uv.lock` 安裝套件，最後執行環境檢查。看到「**全部通過，可以開始。**」才算完成。
+   看到「**全部通過，可以開始。**」才算完成。
+3. 把資料夾交給你的 AI，說：「請讀 SKILL.md，進入引導模式，一步一步帶我做。」網頁版 AI 就上傳 `SKILL.md` 和 `scripts_all.md`。
 
 <details>
-<summary>手動安裝</summary>
+<summary>安裝檔跑不動時，手動安裝</summary>
 
 1. 安裝 [uv](https://docs.astral.sh/uv/getting-started/installation/)。
 2. 安裝含字幕功能（libass）的 ffmpeg。Windows 請用 `winget install Gyan.FFmpeg`。
@@ -65,16 +107,6 @@ git clone <本 repo 網址>
    uv run scripts/check_env.py
    ```
 </details>
-
-### 3. 交給 AI 開始做
-
-- **Claude**：把資料夾存成技能，或在 Claude Code 中打開本資料夾。
-- **Codex／Gemini CLI**：在本資料夾啟動，它會讀 `AGENTS.md`／`GEMINI.md`。
-- **網頁版 AI**：上傳 `SKILL.md` 和 `scripts_all.md`。
-
-然後對 AI 說：
-
-> 請完整閱讀 SKILL.md，進入「引導模式」，一步一步帶我把〈影片 ID〉做成〈角色〉版本的 IPA 影片。每次只給我一個步驟，等我回報結果再繼續。
 
 ---
 
@@ -169,7 +201,7 @@ IPA影片存檔 (組員製作)/
 | 檔案 | 用途 |
 |---|---|
 | `SKILL.md` | 完整工作流程與「引導模式」規則（給 AI 讀） |
-| `START_HERE.md` | 組員入門三步驟 |
+| `START_HERE.md` | 組員入門：一句話開始 |
 | `AGENTS.md`、`GEMINI.md`、`CLAUDE.md` | 各家 AI 的入口，都指向 `SKILL.md` |
 | `templates/brief.md`、`templates/handoff.md` | 開工簡報、換對話時的交接範本 |
 | `taste.md` | 被接受與退回的版本和原因，開工前先讀 |
