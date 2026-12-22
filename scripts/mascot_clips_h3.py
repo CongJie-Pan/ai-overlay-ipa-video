@@ -1,6 +1,10 @@
 """做法 D：在 Colab 用 MiniMax H3（ComfyUI）把一張綠幕角色圖變成動作片段。只在 Colab 執行，不用裝在自己的電腦。
 用法: python mascot_clips_h3.py 名稱:seed:步數:加速版 ...    例: python mascot_clips_h3.py c1:2:8:1 c2:2:8:1
-事前準備: ComfyUI 在 /content/ComfyUI，下面 wf() 列的 4 個模型檔放進對應的 models 子資料夾；
+事前準備: ComfyUI 在 /content/ComfyUI，4 個模型檔（共約 42 GB）從 https://huggingface.co/Comfy-Org/MiniMax-H3 下載，照原本的子資料夾放進 models/：
+  diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors
+  loras/minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors
+  text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors
+  vae/minimax_h3_video_vae_int8_convrot.safetensors
 768×768 綠幕全身角色圖存成 /content/ComfyUI/input/mascot.png。
 輸出: /content/clips/<名稱>_s<seed>_<步數>t.mp4（24 fps）。新動作寫進 /content/clips.json：{"名稱": ["英文動作", 格數]}。
 每段首尾都用同一張圖，所以片段可以任意接。下面 8 段動作取自 V053（8 步加速版）；外觀描述是最後定稿的寫法。"""
