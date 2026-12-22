@@ -89,6 +89,7 @@ description: 在教學影片上疊加或替換會說話的 IPA 角色（卡通�
 
 ## 第一次安裝（每台電腦一次）
 - 組員只要對 AI 說「幫我下載並使用這個技能：https://github.com/CongJie-Pan/ai-overlay-ipa-video」；AI 照 `README.md` 開頭的「給 AI」做。技能資料夾已經在電腦上時，不用再下載一次，直接執行下面的安裝。
+- 本文提到的腳本或檔案在技能資料夾裡找不到時（例如帳號裡的技能只更新了 SKILL.md），從上面的儲存庫下載最新版來用，不要自己重寫。
 - 對組員說明路徑時，給完整的實際路徑（例：`C:\Users\小華\.claude\skills\ai-overlay-ipa-video`），不要只說 `~`。
 - Windows：在技能資料夾開終端機，執行 `powershell -ExecutionPolicy Bypass -File setup_windows.ps1`（用 winget 裝 uv 與完整版 ffmpeg，再 `uv sync --frozen`、跑環境檢查）。
 - macOS／Linux：`bash setup_mac_linux.sh`。
