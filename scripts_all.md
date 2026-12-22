@@ -34,7 +34,7 @@ package = false
 # 要改統一規格，請由負責人改這個檔案並升級 SKILL.md 的版本號。
 
 [voice]
-lufs = -16            # 配音整體響度（LUFS）；true peak 上限 -1.5 dBTP
+lufs = -16            # 配音整體響度（LUFS）；true peak 上限 -1.5 dBTP（轉成 AAC 後會略高，成品檢查到 -0.5 都算過）
 tolerance = 0.5       # 成品檢查容許的誤差（±LUFS）
 
 [character]
