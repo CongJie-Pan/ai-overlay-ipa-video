@@ -1,10 +1,10 @@
 # 所有腳本原始碼（給讀不到技能資料夾的 AI）
 
-把下列每段存成同名檔案。
+把下列每段存成同名檔案（連同資料夾）。檢查表功能另外需要 `VERSION`。
 
 ## pyproject.toml
 
-```toml
+````toml
 [project]
 name = "ai-overlay-ipa-video"
 version = "0.6.0"
@@ -24,11 +24,11 @@ dependencies = [
 
 [tool.uv]
 package = false
-```
+````
 
 ## ipa_standard.toml
 
-```toml
+````toml
 # 計畫統一規格（所有組員、所有 IPA 版本共用）。不要在這裡改個別影片的設定；
 # 個別影片寫在自己的 config.toml。config.toml 若改到下列數值，run.py 會提醒「偏離統一規格」。
 # 要改統一規格，請由負責人改這個檔案並升級 SKILL.md 的版本號。
@@ -54,11 +54,11 @@ sheet_id = "1_mSH2ClH5LsYYLnvdI0wqIoemNhT2KabYFjg_B7Cpio"
 sheet_gid = "0"
 # 試算表若加了這一欄，放「去字幕背景」影片的共用連結，組員就從這裡下載背景
 background_column = "去字幕背景"
-```
+````
 
 ## config_example.toml
 
-```toml
+````toml
 # 複製到你的角色資料夾（例如 dev\V038試作\機器人Q版\config.toml）再修改。
 # 相對路徑以這個檔案所在的資料夾為準。Windows 路徑請用單引號：'D:\資料夾\檔案.mp4'
 
@@ -90,11 +90,223 @@ marginr  = 120
 maxchars = 13
 # font     = 'Microsoft JhengHei'  # 不填就依作業系統自動選
 # fontsdir = 'C:\Windows\Fonts'
-```
+````
+
+## taste.md
+
+````markdown
+# 品味檔：什麼樣的成品會被接受或退回
+
+開工前先讀。這裡只放**真的發生過的判斷**，每條附一句原因，不放 AI 自己猜的喜好。
+學生的反應和製作端的判斷分開寫：兩者不一致時，提出來問負責人，不要自己選一邊。
+
+## 接受
+| 版本 | 哪裡好 | 誰的判斷 |
+|---|---|---|
+| V008 嚴肅男老師・新聞主播版 | 坐姿端正、雙手交握、不比讚不揮手，看起來才嚴肅 | 製作端 |
+| V008 小Q・Wan 2.7 依配音生成 | 嘴型有變化、跟著聲音 | 製作端 |
+| V008 小Q・有 Q 版身體 | 只有頭會很怪，視線也亂飄 | 製作端 |
+| V008「我是你們的機器人小幫手……小Q！」 | 名字前後有停頓，聽得清楚 | 製作端 |
+| V008 小梅老師・簡單淡入的紅門版 | 不完美，但比重做滑入自然 | 製作端 |
+| V038 Q 版機器人 | 口語、有語助詞，投入和可信度最高 | 學生 |
+| V038 卡通女老師的台灣真人聲音 | 三支裡聲音最清楚 | 學生 |
+
+## 退回
+| 版本 | 為什麼不行 | 誰的判斷 |
+|---|---|---|
+| V008 嚴肅男老師・第一版（影片編輯） | 跟著真人比讚、揮手，不嚴肅 | 製作端 |
+| V008 嚴肅男老師・原片鋼琴配樂 | 配樂太活潑，很出戲 | 製作端 |
+| V008 小Q・程式畫嘴型 | 口型太統一；側臉時有殘影、對不齊 | 製作端 |
+| V008 小Q・「小Q！」單獨一段 | 念太快，和下一句黏在一起 | 製作端 |
+| V008 小梅老師・重做滑入換照片 | 效果不好，退回上一版 | 製作端 |
+| V038 嚴肅男老師 | 看起來很兇、一直講、沒有配樂更沉悶 | 學生 |
+| V038 AI 配音的捲舌、大陸腔 | 有學生因此不想再看 | 學生 |
+| V038 女老師只照念旁白 | 「不像教學」 | 學生 |
+
+## 從這些看出的規則
+- 教具要忠於原片，修不好時選**最不顯眼**的做法，不要加新的特效。
+- 角色的動作、台詞、配樂要是同一種個性。
+- 慢一點、有停頓，比塞滿好。
+
+## 怎麼更新
+- 每次接受或退回一個版本，就在該支影片的試作紀錄寫一句原因；負責人核可後才搬進這裡。
+- 難以決定時，把舊版和新版改名成「甲」「乙」，不說哪個是新的，問「哪個比較好、為什麼」。
+- 控制在一頁多一點。同類的合併，過時的刪掉。
+````
+
+## evals/questions.toml
+
+````toml
+# 成品檢查題庫（給人和另一個 AI 看的部分；程式能查的在 scripts/check_output.py）。
+# 規則：
+#   - 只用是非題，不打 1–5 分。沒把握就算「不過」。
+#   - 每一題都來自真的發生過的錯。新的錯出現兩次以上，由負責人加一題。
+#   - who = "人"：做影片的組員自己看。who = "另一個 AI"：不能是做這支影片的那個對話。
+#   - method：適用做法；空字串代表全部都要查。
+
+[[q]]
+id = "prop"
+method = "C"
+who = "人"
+ask = "教具畫面（平板照片、白板字、器材）的內容和切換時間，都和原片一致嗎？"
+why = "V008 小梅老師：AI 把門把從中間畫到旁邊，和影片主題相反。"
+
+[[q]]
+id = "seam"
+method = "C"
+who = "人"
+ask = "每個接縫前後 5 格都沒有露出真人，也沒有跳動嗎？（看接縫圖）"
+why = "V008 曾漏出 3 格真人，正常播放看不出來。"
+
+[[q]]
+id = "extra"
+method = ""
+who = "人"
+ask = "畫面上沒有 AI 自己多畫的東西嗎？（亂碼字、名牌、多出來的照片、手、按鈕）"
+why = "V008：名牌沒去乾淨被畫成亂碼字；綠門和紅門之間多出一張照片。"
+
+[[q]]
+id = "same_face"
+method = ""
+who = "人"
+ask = "角色從頭到尾是同一張臉、同一套衣服、同樣大小嗎？"
+why = "V038 舊做法每段各自生成，片段之間長相和大小不同。"
+
+[[q]]
+id = "lips"
+method = ""
+who = "另一個 AI"
+ask = "逐段量測，配音開口和嘴型的時間差都在 0.15 秒以內嗎？"
+why = "V008 小Q 用 Sync Lipsync 時慢了 0.2–0.4 秒。"
+
+[[q]]
+id = "lips_shape"
+method = ""
+who = "人"
+ask = "嘴型有變化、停頓時會閉上、最後一句也還在動嗎？"
+why = "V008 小Q：程式畫的嘴型太統一；Wan 2.7 版最後一句嘴巴停住。"
+
+[[q]]
+id = "accent"
+method = ""
+who = "人"
+ask = "整支聽完，沒有捲舌、兒化音、大陸讀音或念錯的字嗎？"
+why = "V038 訪談：口音是學生的第一道門檻，有學生因此不想再看。"
+
+[[q]]
+id = "pace"
+method = ""
+who = "人"
+ask = "名字和短句後面有停頓，聽起來不趕嗎？"
+why = "V008「小Q！」只有 0.4 秒，緊接下一句很突兀。"
+
+[[q]]
+id = "teaching"
+method = ""
+who = "另一個 AI"
+ask = "台詞是老師在對學生說話，每 2–3 句有提問或請學生做事，而不是旁白在解說嗎？"
+why = "V038 訪談：只照念旁白的版本被說「她就是陳述，不像教學」。"
+
+[[q]]
+id = "content"
+method = ""
+who = "另一個 AI"
+ask = "內容、順序和科學名詞都和原片一致，沒有多加或漏掉知識嗎？"
+why = "研究要比較不同 IPA，內容不能是另一個變因。"
+
+[[q]]
+id = "subs"
+method = ""
+who = "人"
+ask = "有配音的地方都有字幕（含題目卡），沒有把一個詞拆成兩行，也沒有壓到角色或畫面重點嗎？"
+why = "V008 題目卡漏上字幕；V038 出現「施力／點」。"
+
+[[q]]
+id = "bgm"
+method = ""
+who = "人"
+ask = "配樂和角色搭得起來，而且沒有整段靜音嗎？"
+why = "V008 嚴肅老師配活潑鋼琴很出戲；V038 完全沒配樂又太沉悶。"
+
+[[q]]
+id = "send"
+method = ""
+who = "人"
+ask = "不用再修，就可以直接放給國小學生看嗎？"
+why = "最後一題。這題不過，請寫一句原因。"
+````
+
+## templates/brief.md
+
+````markdown
+# 開工簡報：<影片ID>_<角色>
+
+> AI 依組員的回答填好，給組員看過、說「可以」才開工。成品不滿意時，先改這一頁再重做，下次才不會犯同樣的錯。
+
+- **組員／日期／技能版本**：
+- **AI 能不能在電腦上執行指令**：
+- **可用的服務與點數**：（Higgsfield 剩幾點、Flow 剩幾點）
+
+## 目標
+（要做什麼、給誰看、為什麼。例：把 V008 0:00–1:04 的主持人換成嚴肅男老師，給國小六年級學生看，用來和小梅老師、小Q 比較。）
+
+## 背景
+- 做法（A／B／C）：
+- 原片與範圍：
+- 先讀的檔案：`taste.md`、同一支影片其他角色的試作紀錄與 `文案.md`
+
+## 完成的樣子
+- 片長、響度、字幕依 `ipa_standard.toml`。
+- 角色的樣子和語氣：（一個喜歡的例子、一個不要的例子）
+- 不能被 AI 改到的教具畫面：
+
+## 要避免
+（把上一版被退回的原因、`taste.md` 裡和這個角色有關的項目，一條一條寫進來。）
+-
+
+## 怎麼檢查
+- `check_output.py` 沒有「不過」，檢查表的是非題全部填完。
+- 這支影片特別要看的地方：
+
+## 可以自己決定／要先問
+- AI 可以自己決定：檔名、中間檔、重跑免費的步驟、修正不影響意思的錯字。
+- 一定要先問組員：花點數的生成（先報價）、改台詞的意思、換聲音或角色、覆蓋或刪除檔案、上傳到共用雲端。
+````
+
+## templates/handoff.md
+
+````markdown
+# 交接：<影片ID>_<角色>（<日期時間>）
+
+> 一頁以內。每次結束對話前由 AI 重寫這一頁；新對話先讀 `brief.md` 和這一頁，再跑 `--status`。
+
+## 做到哪裡
+- 已完成：
+- 正在做：
+- 下一步（只寫一件）：
+
+## 決定了什麼、為什麼
+- 聲音：（名稱、`voice_id`、引擎、為什麼選它）
+- 角色圖：（檔名）
+- 其他：
+
+## 試過但不行
+- （方法 → 哪裡不行）
+
+## 重要檔案
+- 目前最好的版本：
+- 不要再用的版本：
+
+## 點數
+- 已花：　　剩下：
+
+## 等人決定
+-
+````
 
 ## scripts/check_env.py
 
-```python
+````python
 #!/usr/bin/env python3
 """Check that this computer can run the workflow. Run first:  uv run scripts/check_env.py"""
 import sys, os, glob, shutil, subprocess, importlib
@@ -130,11 +342,154 @@ else:
 item(found, f"字幕字型 {font}（{fd}）", "安裝 Noto Sans CJK TC，或用 make_subs.py --font 指定已安裝的中文字型")
 print("\n全部通過，可以開始。" if ok else "\n請先補齊上面標「缺少」的項目。")
 sys.exit(0 if ok else 1)
-```
+````
+
+## scripts/check_output.py
+
+````python
+#!/usr/bin/env python3
+"""Pass/fail check of a finished IPA video: automatic checks + a sheet of yes/no questions for people.
+Usage:
+  check_output.py 成品.mp4 --ref 原片或背景.mp4 --text phrases.json --voice-dir voice --method C
+                  [--placed out/placed.json] [--seams 14.3,25.2,34.4] [--compare 36,38.5] [--out 檢查]
+
+  --ref      片長要和它相同（或用 --dur 秒數）；--compare 也用它當對照。要和成品從同一個時間點開始。
+  --text     phrases.json（做法 C）或 script.json（做法 A／B）
+  --seams    鏡頭接縫的秒數，每個接縫輸出前後各 5 格的圖
+  --compare  教具出現的秒數，輸出「原片｜成品」對照圖
+Writes <out>/檢查表.md (plus images). Exit code 1 if any automatic check fails.
+"""
+import sys, os, re, json, glob, argparse, subprocess, tomllib, datetime
+from pathlib import Path
+from common import need_ffmpeg, duration
+
+SKILL = Path(__file__).resolve().parent.parent
+ap = argparse.ArgumentParser(); ap.add_argument("video")
+ap.add_argument("--ref"); ap.add_argument("--dur", type=float); ap.add_argument("--text"); ap.add_argument("--voice-dir")
+ap.add_argument("--placed"); ap.add_argument("--seams", default=""); ap.add_argument("--compare", default="")
+ap.add_argument("--method", required=True, choices=["A", "B", "C"]); ap.add_argument("--out", default="檢查")
+a = ap.parse_args(); need_ffmpeg()
+if not os.path.exists(a.video): sys.exit(f"找不到 {a.video}")
+if a.compare and not a.ref: sys.exit("--compare 需要 --ref（對照用的原片）")
+STD = tomllib.load(open(SKILL / "ipa_standard.toml", "rb"))
+out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
+# OpenCC 會把這些正確的台灣用詞也換掉（台→臺、打開→開啟…），比對時保留原樣
+KEEP = re.compile("(台|通過|項目|腳本|導入|綁定|像素|對話框|打開|點擊|轉回|念)")
+rows = []  # (狀態, 項目, 結果)；True 過、False 不過、None 沒查
+
+
+def ff(*args):
+    return subprocess.run(["ffmpeg", "-hide_banner", "-nostats", *map(str, args)], capture_output=True, text=True,
+                          encoding="utf-8", errors="replace")
+
+
+info = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_streams", "-of", "json", a.video],
+                                 capture_output=True, text=True, encoding="utf-8").stdout or "{}").get("streams", [])
+v = next((s for s in info if s["codec_type"] == "video"), None)
+au = next((s for s in info if s["codec_type"] == "audio"), None)
+if not v: sys.exit(f"{a.video} 讀不到畫面")
+fps = (lambda n, d: float(n) / float(d))(*v["avg_frame_rate"].split("/"))
+dur = duration(a.video)
+
+# 1 畫面尺寸
+rows.append((v["width"] == 1280 and v["height"] == 720, "畫面 1280×720", f'{v["width"]}×{v["height"]}'))
+# 2 片長
+want = a.dur or (duration(a.ref) if a.ref else None)
+rows.append((None, "片長和原片相同", "沒有給 --ref 或 --dur") if want is None else
+            (abs(dur - want) <= 0.3, "片長和原片相同（±0.3 秒）", f"成品 {dur:.2f} 秒，應為 {want:.2f} 秒"))
+# 3 響度與整段無聲
+if not au:
+    rows.append((False, "有聲音", "成品沒有音軌"))
+else:
+    lufs = STD["voice"]["lufs"]
+    log = ff("-i", a.video, "-vn", "-af", "ebur128=peak=true", "-f", "null", "-").stderr
+    I, TP = re.findall(r"I:\s+(-?[\d.]+|-inf) LUFS", log), re.findall(r"Peak:\s+(-?[\d.]+|-inf) dBFS", log)
+    i, tp = float(I[-1]), float(TP[-1])
+    rows.append((abs(i - lufs) <= 1, f"響度 {lufs} LUFS（±1）", f"{i:.1f} LUFS"))
+    rows.append((tp <= -0.5, "沒有爆音（true peak ≤ -0.5 dBTP）", f"{tp:.1f} dBTP"))
+    log = ff("-i", a.video, "-vn", "-af", "silencedetect=noise=-50dB:d=2", "-f", "null", "-").stderr
+    sil = [(float(s), float(d)) for s, d in re.findall(r"silence_start: (-?[\d.]+)[\s\S]*?silence_duration: ([\d.]+)", log)]
+    sil = [(s, d) for s, d in sil if s + d < dur - 0.5]  # 片尾淡出不算
+    rows.append((not sil, "中間沒有 2 秒以上完全無聲", "、".join(f"{max(s, 0):.1f} 秒起 {d:.1f} 秒" for s, d in sil) or "沒有"))
+
+# 4 台詞：空白、大陸用字
+lines = []
+if a.text:
+    T = json.load(open(a.text, encoding="utf-8"))
+    if isinstance(T, dict) or (T and "t" in T[0]):  # phrases.json（含沒有 groups 的舊格式）
+        T = T["phrases"] if isinstance(T, dict) else T
+        lines, pre = [(p["id"], p.get("sub") or p.get("t") or "") for p in T], "p"
+    else:
+        lines, pre = [(s["id"], s.get("new") or "") for s in T], "s"
+    empty = [i for i, t in lines if not t.strip()]
+    rows.append((not empty, "每句都有台詞", f"空白：{empty}" if empty else f"{len(lines)} 句"))
+    import opencc
+    cc = opencc.OpenCC("s2twp")
+    tw = lambda t: "".join(x if KEEP.fullmatch(x) else cc.convert(x) for x in KEEP.split(t))
+    diff = [(i, t, tw(t)) for i, t in lines if tw(t) != t]
+    rows.append((not diff, "台灣用字用語（OpenCC）", "；".join(f"{i}：{x} → {y}" for i, x, y in diff) or "沒有差異"))
+    # 5 配音檔：缺檔、靜音
+    if a.voice_dir:
+        miss, quiet = [], []
+        for i, _ in lines:
+            f = sorted(glob.glob(os.path.join(glob.escape(a.voice_dir), f"{pre}{i:02d}.*")))
+            if not f: miss.append(i); continue
+            m = re.search(r"max_volume: (-?[\d.]+|-inf) dB", ff("-i", f[0], "-af", "volumedetect", "-f", "null", "-").stderr)
+            if not m or float(m[1]) < -60: quiet.append(i)
+        rows.append((not miss and not quiet, "每段配音都在而且有聲音",
+                     "；".join(filter(None, [f"缺檔：{miss}" if miss else "", f"靜音：{quiet}" if quiet else ""])) or f"{len(lines)} 段"))
+    else: rows.append((None, "每段配音都在而且有聲音", "沒有給 --voice-dir"))
+else:
+    rows += [(None, "台灣用字用語（OpenCC）", "沒有給 --text"), (None, "每段配音都在而且有聲音", "沒有給 --text")]
+# 6 配音排程
+if a.placed:
+    PL = sorted(json.load(open(a.placed, encoding="utf-8")), key=lambda p: p["vstart"])
+    bad = [f'{p["id"]} 和 {q["id"]} 重疊' for p, q in zip(PL, PL[1:]) if q["vstart"] < p["vend"] - 0.02]
+    bad += [f'{p["id"]} 超過片尾' for p in PL if p["vend"] > dur + 0.05]
+    rows.append((not bad, "配音沒有重疊或超過片尾", "；".join(bad) or f"{len(PL)} 段"))
+
+# ---- 給人看的圖 ----
+pics = []
+nums = lambda s: [float(x) for x in s.split(",") if x.strip()]
+for t in nums(a.seams):
+    n = round(t * fps); f = out / f"接縫_{t:g}.jpg"
+    s = max(n - 5, 0) / fps
+    ff("-y", "-ss", f"{max(s - 0.5 / fps, 0):.4f}", "-i", a.video, "-frames:v", 1, "-vf", "scale=426:-2,tile=5x2:padding=4", "-q:v", 3, f)
+    pics.append((f, f"接縫 {t:g} 秒（由左到右、由上到下，前後各 5 格）"))
+for t in nums(a.compare):
+    f = out / f"對照_{t:g}.jpg"
+    ff("-y", "-ss", t, "-i", a.ref, "-ss", t, "-i", a.video, "-filter_complex",
+       "[0:v]scale=960:540,setsar=1[l];[1:v]scale=960:540,setsar=1[r];[l][r]hstack", "-frames:v", 1, "-q:v", 3, f)
+    pics.append((f, f"{t:g} 秒：左原片、右成品"))
+gone = [str(f) for f, _ in pics if not f.exists()]
+if gone: rows.append((False, "檢查圖", "沒有產生：" + "、".join(gone) + "（秒數可能超過片長）"))
+
+# ---- 檢查表 ----
+Q = [q for q in tomllib.load(open(SKILL / "evals" / "questions.toml", "rb"))["q"] if not q["method"] or a.method in q["method"]]
+mark = {True: "過", False: "**不過**", None: "沒查"}
+cell = lambda s: str(s).replace("|", "｜").replace("\n", " ")
+md = [f"# 檢查表：{Path(a.video).name}", "", f"檢查時間 {datetime.datetime.now():%Y-%m-%d %H:%M}；技能版本 {(SKILL / 'VERSION').read_text(encoding='utf-8').strip()}；做法 {a.method}", "",
+      "## 程式檢查", "", "| 項目 | 結果 | 說明 |", "|---|---|---|"]
+md += [f"| {cell(n)} | {mark[ok]} | {cell(d)} |" for ok, n, d in rows]
+md += ["", "## 是非題（填「過」或「不過」，沒把握就算不過；不過要寫一句原因）", "", "| 題目 | 誰看 | 為什麼問 | 結果 | 原因 |", "|---|---|---|---|---|"]
+md += [f'| {cell(q["ask"])} | {q["who"]} | {cell(q["why"])} |  |  |' for q in Q]
+if pics: md += ["", "## 對照圖", ""] + [x for f, c in pics if f.exists() for x in (c, f"![{c}](<{f.name}>)", "")]
+sheet = out / "檢查表.md"
+if sheet.exists():  # 不蓋掉已經填好的
+    k = 2
+    while (out / f"檢查表_{k}.md").exists(): k += 1
+    sheet = out / f"檢查表_{k}.md"
+sheet.write_text("\n".join(md) + "\n", encoding="utf-8")
+
+for ok, n, d in rows: print({True: "[過]  ", False: "[不過]", None: "[沒查]"}[ok], n, "—", d)
+bad = sum(ok is False for ok, *_ in rows); skip = sum(ok is None for ok, *_ in rows)
+print(f"\n程式檢查：{sum(ok is True for ok, *_ in rows)} 過、{bad} 不過、{skip} 沒查\n檢查表 → {sheet}（還有 {len(Q)} 題是非題要人或另一個 AI 填）")
+sys.exit(1 if bad else 0)
+````
 
 ## scripts/common.py
 
-```python
+````python
 """Shared helpers: OS-aware fonts, ffmpeg filter path escaping, ffprobe duration."""
 import os, sys, json, shutil, subprocess, platform
 from pathlib import Path
@@ -180,11 +535,11 @@ def duration(video):
     out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "json", str(video)],
                          capture_output=True, text=True, check=True).stdout
     return float(json.loads(out)["format"]["duration"])
-```
+````
 
 ## scripts/compose.py
 
-```python
+````python
 #!/usr/bin/env python3
 """Final video: background (original without sound and burned-in subtitles)
 + transparent character overlay (bottom-right) + new voice + new subtitles.
@@ -206,11 +561,11 @@ subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", a.bg, "-i", a.overlay, "-i"
                 "-map", "[o]", "-map", "2:a", "-c:v", "libx264", "-crf", "20", "-preset", "veryfast",
                 "-c:a", "aac", "-b:a", "160k", "-t", f"{dur:.3f}", a.out], check=True)
 print("wrote", a.out)
-```
+````
 
 ## scripts/layout_phrases.py
 
-```python
+````python
 #!/usr/bin/env python3
 """Lay out a voice track phrase by phrase (method C: replacing an on-screen presenter).
 Usage: layout_phrases.py phrases.json VOICE_DIR OUT_DIR --dur 64.2 [--lufs -16] [--gap 0.12]
@@ -275,11 +630,11 @@ subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af",
                 "-ar", "48000", "-c:a", "pcm_s16le", os.path.join(a.out, "voice.wav")], check=True)
 json.dump(placed, open(os.path.join(a.out, "placed.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print("wrote", os.path.join(a.out, "voice.wav"))
-```
+````
 
 ## scripts/lookup_video.py
 
-```python
+````python
 #!/usr/bin/env python3
 """Look up one Video_ID in the project video list (Google Sheet, read live; falls back to a local xlsx).
 Usage: lookup_video.py V038 [--xlsx 來源與篩選.xlsx] [--json]
@@ -333,11 +688,11 @@ if __name__ == "__main__":
     bc = STD.get("background_column")
     if bc not in row: print(f"  （試算表還沒有「{bc}」欄）")
     elif not row[bc]: print(f"  {bc}：尚未產生 → 請找負責人去字幕")
-```
+````
 
 ## scripts/make_subs.py
 
-```python
+````python
 #!/usr/bin/env python3
 """Burn-in subtitle file (ASS) from placed.json, using the "new" text (falls back to "orig").
 Usage: make_subs.py placed.json out.ass [--size 60] [--marginv 95] [--marginr 120] [--maxchars 13] [--font NAME]
@@ -388,11 +743,11 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """)
     for st, en, t in cues: f.write(f"Dialogue: 0,{ts(st)},{ts(en)},D,,0,0,0,,{t}\n")
 print(len(cues), "cues")
-```
+````
 
 ## scripts/paste_labels.py
 
-```python
+````python
 #!/usr/bin/env python3
 """Paste the original video's on-screen graphics (labels, icons) back onto an AI-edited shot.
 AI video edits redraw the whole frame and drop burned-in graphics such as the 觀察/提問/假設 labels.
@@ -431,11 +786,87 @@ for i in range(n):
 w.release()
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", tmp, "-c:v", "libx264", "-crf", "16", "-pix_fmt", "yuv420p", a.out], check=True)
 print("wrote", a.out)
-```
+````
+
+## scripts/paste_prop.py
+
+````python
+#!/usr/bin/env python3
+"""把原片教具畫面（平板、白板等）貼回 AI 生成的鏡頭，保留角色擋在前面的手。
+
+AI 重畫整個畫面時，教具上的照片或文字可能被改掉（V008 小梅老師：門把在中間的門被畫成門把在旁邊）。
+做法：對每個「教具畫面不變的時段」，用原片多格取中位數做出乾淨底圖（去掉主持人的手），
+再貼到 AI 鏡頭同一位置；角色的手用膚色＋與 AI 底圖的差異偵測，留在前面。
+
+用法：
+  uv run scripts/paste_prop.py 鏡頭2_角色.mp4 鏡頭2_原片720.mp4 鏡頭2_教具貼回.mp4 \
+      --box 815,350,1075,700 --phase 38:341:60:341 [--phase ...] [--fade 12]
+
+  --box    教具（含外框）範圍 x0,y0,x1,y1，兩支影片的教具位置要差不多（先截圖比對）。
+  --phase  輸出起格:終格:原片底圖起格:原片底圖終格。底圖時段內教具畫面要固定不變，
+           手可以出現（取中位數會去掉），但不能一直擋住同一處。
+           起格請用「原片」教具畫面切換的那一格，不要用 AI 版切換的時間。
+  --fade   每段開頭淡入的格數（預設 12，約 0.5 秒）。
+兩支影片要同鏡頭、同長度、同為 24 fps。
+"""
+import argparse, cv2, numpy as np
+
+ap = argparse.ArgumentParser()
+ap.add_argument("ai"); ap.add_argument("orig"); ap.add_argument("out")
+ap.add_argument("--box", required=True)
+ap.add_argument("--phase", action="append", required=True)
+ap.add_argument("--fade", type=int, default=12)
+a = ap.parse_args()
+x0, y0, x1, y1 = map(int, a.box.split(","))
+
+def load(p):
+    c = cv2.VideoCapture(p); F = []
+    while True:
+        ok, f = c.read()
+        if not ok: break
+        F.append(f)
+    return F, c.get(cv2.CAP_PROP_FPS)
+
+A, fps = load(a.ai); O, _ = load(a.orig)
+n = min(len(A), len(O))
+
+def plate(F, s, e):
+    return np.median(np.stack([f[y0:y1, x0:x1] for f in F[s:e:3]]), 0).astype(np.uint8)
+
+def hull(p):
+    g = cv2.cvtColor(p, cv2.COLOR_BGR2GRAY); d = (g < 70).astype(np.uint8)
+    k_, l, st, _ = cv2.connectedComponentsWithStats(d)
+    if k_ < 2: return np.ones(g.shape, np.uint8)
+    k = max(range(1, k_), key=lambda k: st[k][4])
+    h = cv2.convexHull(cv2.findNonZero((l == k).astype(np.uint8)))
+    m = np.zeros(g.shape, np.uint8); cv2.fillConvexPoly(m, h, 1); return m
+
+out = [f.copy() for f in A[:n]]
+for ph in a.phase:
+    s, e, ps, pe = map(int, ph.split(":")); e = min(e, n)
+    po = plate(O, ps, min(pe, n)); pa = plate(A, max(s, 0), e)
+    region = cv2.dilate(np.maximum(hull(po), hull(pa)), np.ones((5, 5), np.uint8), iterations=2)
+    soft = cv2.GaussianBlur(region.astype(np.float32), (0, 0), 2)
+    for i in range(s, e):
+        z = A[i][y0:y1, x0:x1]
+        hsv = cv2.cvtColor(z, cv2.COLOR_BGR2HSV)
+        skin = (hsv[..., 0] >= 4) & (hsv[..., 0] <= 22) & (hsv[..., 1] >= 35) & (hsv[..., 1] <= 170) & (hsv[..., 2] >= 150)
+        moved = np.abs(z.astype(int) - pa.astype(int)).max(2) > 30
+        hand = cv2.morphologyEx((skin & moved).astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+        hand = cv2.GaussianBlur(cv2.dilate(hand, np.ones((5, 5), np.uint8), iterations=2).astype(np.float32), (0, 0), 2)
+        ramp = min(1.0, (i - s + 1) / max(1, a.fade))
+        al = (soft * (1 - hand) * ramp)[..., None]
+        out[i][y0:y1, x0:x1] = (z * (1 - al) + po * al).astype(np.uint8)
+
+w = cv2.VideoWriter(a.out, cv2.VideoWriter_fourcc(*"mp4v"), fps or 24, (out[0].shape[1], out[0].shape[0]))
+for f in out: w.write(f)
+w.release()
+print(f"wrote {a.out} ({n} frames); check the phase starts frame by frame")
+````
 
 ## scripts/place_voice.py
 
-```python
+````python
 #!/usr/bin/env python3
 """Place one TTS file per sentence at the original sentence start (keeps the original rhythm).
 Usage: place_voice.py script.json VOICE_DIR OUT_DIR [--dur 76.1] [--lufs -16]
@@ -490,11 +921,11 @@ y2, _ = sf.read(fin)
 json.dump(placed, open(os.path.join(a.out, "placed.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print(f"loudness {meter.integrated_loudness(y2):.1f} LUFS, peak {20*np.log10(np.abs(y2).max()+1e-9):.1f} dBFS")
 if missing: print("缺少這些句子的配音檔:", ", ".join(f"s{m:02d}" for m in missing))
-```
+````
 
 ## scripts/puppet.py
 
-```python
+````python
 #!/usr/bin/env python3
 """Method A — one character image, mouth/blink/bob drawn from the voice volume.
 Best for simple cartoon characters (dark eyes + small dark mouth on a light face), e.g. a Q-style robot.
@@ -549,11 +980,11 @@ for k in range(int(a.dur * FPS)):
     cv2.imwrite(os.path.join(fd, f"{k:05d}.png"), cv2.resize(cv2.merge([bb, g, r, al])[y0:y1, x0:x1], (W, a.height), interpolation=cv2.INTER_AREA))
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", os.path.join(fd, "%05d.png"), "-c:v", "qtrle", "-pix_fmt", "argb", os.path.join(a.out, "overlay.mov")], check=True)
 print("overlay.mov", W, a.height)
-```
+````
 
 ## scripts/run.py
 
-```python
+````python
 #!/usr/bin/env python3
 """Run the whole workflow from one config file, or show where a project stands.
 Usage:
@@ -623,6 +1054,8 @@ def status():
     else:
         char_src_ok, char_src = False, 'config.toml 的 method（填 "A" 或 "B"）'
     print(f"專案：{cfg_path.parent}\n做法：{method or '未設定'}")
+    if exists(base / "handoff.md"): print("有交接檔 handoff.md，請先讀它和 brief.md")
+    elif not exists(base / "brief.md"): print("還沒有開工簡報：把技能資料夾的 templates/brief.md 複製成 brief.md 填好")
     bg_todo = "第 1 步：準備背景影片（去聲音、去字幕）"
     vid = C.get("video_id")
     if vid:
@@ -655,7 +1088,7 @@ def status():
         if not ok and nxt is None: nxt = (key, todo)
     if dev: print("偏離統一規格：\n  " + "\n  ".join(dev))
     if nxt: print(f"\n下一步 → {nxt[1]}")
-    else: print("\n下一步 → 第 6 步：角色會說話就要做 Sync Lipsync 對嘴（見 SKILL.md）；第 8 步：從頭到尾看一次成品並檢查；第 9 步寫試作紀錄；" + upload_hint())
+    else: print("\n下一步 → 第 6 步：角色會說話就要做 Sync Lipsync 對嘴（見 SKILL.md）；第 8 步：跑 check_output.py 並填完檢查表；第 9 步寫試作紀錄；" + upload_hint())
     return nxt[0] if nxt else "check"
 
 
@@ -721,12 +1154,12 @@ if "compose" in steps:
     args = [bg, overlay, voice, ass, final, "--dur", dur, "--right", right, "--bottom", bottom]
     if sub.get("fontsdir"): args += ["--fontsdir", P(sub["fontsdir"])]
     run("compose.py", *args)
-    print(f"\n完成：{final}\n下一步 → 第 6 步：角色會說話就要做 Sync Lipsync 對嘴（見 SKILL.md）；第 8 步：從頭到尾看一次成品並檢查；第 9 步寫試作紀錄；" + upload_hint())
-```
+    print(f"\n完成：{final}\n下一步 → 第 6 步：角色會說話就要做 Sync Lipsync 對嘴（見 SKILL.md）；第 8 步：跑 check_output.py 並填完檢查表；第 9 步寫試作紀錄；" + upload_hint())
+````
 
 ## scripts/transcribe.py
 
-```python
+````python
 #!/usr/bin/env python3
 """Transcribe the original narration into sentences with timestamps (Traditional Chinese).
 Usage: transcribe.py VIDEO script.json [--model small]
@@ -759,11 +1192,11 @@ for i, w in enumerate(words):
         cur = []
 json.dump(out, open(a.out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 for s in out: print(f'{s["id"]:2d} {s["start"]:6.2f}-{s["end"]:6.2f} {s["orig"]}')
-```
+````
 
 ## scripts/veo_lipsync.py
 
-```python
+````python
 #!/usr/bin/env python3
 """Method B — talking clips from a video AI (e.g. Veo), mouth timing aligned to the final voice by DTW.
 Each clip must say the SAME words as the final voice for its sentence group, and should start AND end
@@ -837,80 +1270,4 @@ for n in range(N):
     cv2.imwrite(os.path.join(fd, f"{n:05d}.png"), cv2.resize(key(im)[Y0:Y1, X0:X1], (W, a.height), interpolation=cv2.INTER_AREA))
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", os.path.join(fd, "%05d.png"), "-c:v", "qtrle", "-pix_fmt", "argb", os.path.join(a.out, "overlay.mov")], check=True)
 print("overlay.mov", W, a.height)
-```
-
-## scripts/paste_prop.py
-
-```python
-#!/usr/bin/env python3
-"""把原片教具畫面（平板、白板等）貼回 AI 生成的鏡頭，保留角色擋在前面的手。
-
-AI 重畫整個畫面時，教具上的照片或文字可能被改掉（V008 小梅老師：門把在中間的門被畫成門把在旁邊）。
-做法：對每個「教具畫面不變的時段」，用原片多格取中位數做出乾淨底圖（去掉主持人的手），
-再貼到 AI 鏡頭同一位置；角色的手用膚色＋與 AI 底圖的差異偵測，留在前面。
-
-用法：
-  uv run scripts/paste_prop.py 鏡頭2_角色.mp4 鏡頭2_原片720.mp4 鏡頭2_教具貼回.mp4 \
-      --box 815,350,1075,700 --phase 38:341:60:341 [--phase ...] [--fade 12]
-
-  --box    教具（含外框）範圍 x0,y0,x1,y1，兩支影片的教具位置要差不多（先截圖比對）。
-  --phase  輸出起格:終格:原片底圖起格:原片底圖終格。底圖時段內教具畫面要固定不變，
-           手可以出現（取中位數會去掉），但不能一直擋住同一處。
-           起格請用「原片」教具畫面切換的那一格，不要用 AI 版切換的時間。
-  --fade   每段開頭淡入的格數（預設 12，約 0.5 秒）。
-兩支影片要同鏡頭、同長度、同為 24 fps。
-"""
-import argparse, cv2, numpy as np
-
-ap = argparse.ArgumentParser()
-ap.add_argument("ai"); ap.add_argument("orig"); ap.add_argument("out")
-ap.add_argument("--box", required=True)
-ap.add_argument("--phase", action="append", required=True)
-ap.add_argument("--fade", type=int, default=12)
-a = ap.parse_args()
-x0, y0, x1, y1 = map(int, a.box.split(","))
-
-def load(p):
-    c = cv2.VideoCapture(p); F = []
-    while True:
-        ok, f = c.read()
-        if not ok: break
-        F.append(f)
-    return F, c.get(cv2.CAP_PROP_FPS)
-
-A, fps = load(a.ai); O, _ = load(a.orig)
-n = min(len(A), len(O))
-
-def plate(F, s, e):
-    return np.median(np.stack([f[y0:y1, x0:x1] for f in F[s:e:3]]), 0).astype(np.uint8)
-
-def hull(p):
-    g = cv2.cvtColor(p, cv2.COLOR_BGR2GRAY); d = (g < 70).astype(np.uint8)
-    k_, l, st, _ = cv2.connectedComponentsWithStats(d)
-    if k_ < 2: return np.ones(g.shape, np.uint8)
-    k = max(range(1, k_), key=lambda k: st[k][4])
-    h = cv2.convexHull(cv2.findNonZero((l == k).astype(np.uint8)))
-    m = np.zeros(g.shape, np.uint8); cv2.fillConvexPoly(m, h, 1); return m
-
-out = [f.copy() for f in A[:n]]
-for ph in a.phase:
-    s, e, ps, pe = map(int, ph.split(":")); e = min(e, n)
-    po = plate(O, ps, min(pe, n)); pa = plate(A, max(s, 0), e)
-    region = cv2.dilate(np.maximum(hull(po), hull(pa)), np.ones((5, 5), np.uint8), iterations=2)
-    soft = cv2.GaussianBlur(region.astype(np.float32), (0, 0), 2)
-    for i in range(s, e):
-        z = A[i][y0:y1, x0:x1]
-        hsv = cv2.cvtColor(z, cv2.COLOR_BGR2HSV)
-        skin = (hsv[..., 0] >= 4) & (hsv[..., 0] <= 22) & (hsv[..., 1] >= 35) & (hsv[..., 1] <= 170) & (hsv[..., 2] >= 150)
-        moved = np.abs(z.astype(int) - pa.astype(int)).max(2) > 30
-        hand = cv2.morphologyEx((skin & moved).astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
-        hand = cv2.GaussianBlur(cv2.dilate(hand, np.ones((5, 5), np.uint8), iterations=2).astype(np.float32), (0, 0), 2)
-        ramp = min(1.0, (i - s + 1) / max(1, a.fade))
-        al = (soft * (1 - hand) * ramp)[..., None]
-        out[i][y0:y1, x0:x1] = (z * (1 - al) + po * al).astype(np.uint8)
-
-w = cv2.VideoWriter(a.out, cv2.VideoWriter_fourcc(*"mp4v"), fps or 24, (out[0].shape[1], out[0].shape[0]))
-for f in out: w.write(f)
-w.release()
-print(f"wrote {a.out} ({n} frames); check the phase starts frame by frame")
-```
+````

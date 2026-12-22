@@ -67,6 +67,8 @@ def status():
     else:
         char_src_ok, char_src = False, 'config.toml 的 method（填 "A" 或 "B"）'
     print(f"專案：{cfg_path.parent}\n做法：{method or '未設定'}")
+    if exists(base / "handoff.md"): print("有交接檔 handoff.md，請先讀它和 brief.md")
+    elif not exists(base / "brief.md"): print("還沒有開工簡報：把技能資料夾的 templates/brief.md 複製成 brief.md 填好")
     bg_todo = "第 1 步：準備背景影片（去聲音、去字幕）"
     vid = C.get("video_id")
     if vid:
@@ -99,7 +101,7 @@ def status():
         if not ok and nxt is None: nxt = (key, todo)
     if dev: print("偏離統一規格：\n  " + "\n  ".join(dev))
     if nxt: print(f"\n下一步 → {nxt[1]}")
-    else: print("\n下一步 → 第 6 步：角色會說話就要做 Sync Lipsync 對嘴（見 SKILL.md）；第 8 步：從頭到尾看一次成品並檢查；第 9 步寫試作紀錄；" + upload_hint())
+    else: print("\n下一步 → 第 6 步：角色會說話就要做 Sync Lipsync 對嘴（見 SKILL.md）；第 8 步：跑 check_output.py 並填完檢查表；第 9 步寫試作紀錄；" + upload_hint())
     return nxt[0] if nxt else "check"
 
 
@@ -165,4 +167,4 @@ if "compose" in steps:
     args = [bg, overlay, voice, ass, final, "--dur", dur, "--right", right, "--bottom", bottom]
     if sub.get("fontsdir"): args += ["--fontsdir", P(sub["fontsdir"])]
     run("compose.py", *args)
-    print(f"\n完成：{final}\n下一步 → 第 6 步：角色會說話就要做 Sync Lipsync 對嘴（見 SKILL.md）；第 8 步：從頭到尾看一次成品並檢查；第 9 步寫試作紀錄；" + upload_hint())
+    print(f"\n完成：{final}\n下一步 → 第 6 步：角色會說話就要做 Sync Lipsync 對嘴（見 SKILL.md）；第 8 步：跑 check_output.py 並填完檢查表；第 9 步寫試作紀錄；" + upload_hint())

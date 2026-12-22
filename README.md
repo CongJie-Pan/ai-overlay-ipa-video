@@ -89,7 +89,7 @@ git clone <本 repo 網址>
 | 5 | 角色畫面：做法 A／B（疊加），或做法 C（用 Flow 影片編輯把原片真人換成角色） | 組員（Flow）＋自動 |
 | 6 | **Sync Lipsync 對嘴（角色會說話＋新配音與字幕時必做）** | 組員（Higgsfield）|
 | 7 | 合成：排配音 → 角色動畫 → 字幕 → 合成 | 自動 |
-| 8 | 成品從頭到尾看完檢查 | 組員 |
+| 8 | 跑 `check_output.py`，再把檢查表的是非題填完（過／不過） | 自動＋組員＋另一個 AI |
 | 9 | 寫試作紀錄 | 組員 |
 | 10 | 上傳到共用雲端自己名字的資料夾 | 組員 |
 
@@ -130,6 +130,9 @@ uv run --project <本資料夾> <本資料夾>/scripts/run.py <角色資料夾>/
 # 一鍵合成
 uv run --project <本資料夾> <本資料夾>/scripts/run.py <角色資料夾>/config.toml
 
+# 檢查成品（過／不過），並產生檢查表
+uv run --project <本資料夾> <本資料夾>/scripts/check_output.py 成品.mp4 --ref 背景.mp4 --text script.json --voice-dir voice --method A
+
 # 只重做字幕與合成
 uv run --project <本資料夾> <本資料夾>/scripts/run.py <角色資料夾>/config.toml --steps subs,compose
 ```
@@ -165,6 +168,9 @@ IPA影片存檔 (組員製作)/
 | `SKILL.md` | 完整工作流程與「引導模式」規則（給 AI 讀） |
 | `START_HERE.md` | 組員入門三步驟 |
 | `AGENTS.md`、`GEMINI.md`、`CLAUDE.md` | 各家 AI 的入口，都指向 `SKILL.md` |
+| `templates/brief.md`、`templates/handoff.md` | 開工簡報、換對話時的交接範本 |
+| `taste.md` | 被接受與退回的版本和原因，開工前先讀 |
+| `evals/questions.toml` | 成品檢查的是非題題庫 |
 | `ipa_standard.toml` | 計畫統一規格（響度、角色、字幕、影片清單來源） |
 | `config_example.toml` | 每支影片／角色的設定範本 |
 | `pyproject.toml`、`uv.lock`、`.python-version` | 固定的 Python 環境 |
@@ -181,6 +187,9 @@ IPA影片存檔 (組員製作)/
 | `scripts/compose.py` | 最終合成 |
 | `scripts/layout_phrases.py` | 做法 C：逐段排配音（對準原片開口、整組調速、統一響度） |
 | `scripts/paste_labels.py` | 做法 C：把原片固定圖示貼回 AI 重畫的畫面 |
+| `scripts/paste_prop.py` | 做法 C：把原片教具畫面貼回，保留角色的手 |
+| `scripts/check_output.py` | 成品檢查，產生檢查表、接縫圖、教具對照圖 |
+| `scripts/build_scripts_all.py` | 重新產生 `scripts_all.md` |
 | `scripts/common.py` | 跨作業系統共用函式（字型、路徑） |
 
 ---
@@ -194,11 +203,12 @@ IPA影片存檔 (組員製作)/
 - **影片清單**：試算表需設為「知道連結的任何人都可檢視」；ID 寫在 `ipa_standard.toml` 的 `[sources]`。
 - **改統一規格**：改 `ipa_standard.toml`，並更新 `VERSION`。
 - **改套件**：改 `pyproject.toml` 後執行 `uv lock`，`uv.lock` 要一起提交。
-- **改腳本**：重新產生 `scripts_all.md`，保持和 `scripts/` 一致。
+- **改腳本、題庫、範本或品味檔**：執行 `python scripts/build_scripts_all.py` 重新產生 `scripts_all.md`。
+- **整理組員回饋**：看各支試作紀錄的「這次學到的」，核可後更新 `taste.md`、`evals/questions.toml` 或 `SKILL.md`，並升 `VERSION`。
 
 ## 已知限制
 
-- 目前只在 V038 上完整驗證過；Windows 上的安裝腳本與 ChatGPT／Gemini 的引導效果尚待組員實測。
+- 目前只在 V038、V008 上完整驗證過；Windows 上的安裝腳本與 ChatGPT／Gemini 的引導效果尚待組員實測。
 - 做法 A 的嘴型只跟音量開合，不分口型；只適用臉部簡單的卡通角色。
 - 做法 B 合併多句的片段，在句間停頓時嘴巴可能沒有完全閉上。
 - 字幕與角色位置以 1280×720、16:9 影片為準。
