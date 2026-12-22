@@ -101,7 +101,7 @@ def status():
         if not ok and nxt is None: nxt = (key, todo)
     if dev: print("偏離統一規格：\n  " + "\n  ".join(dev))
     if nxt: print(f"\n下一步 → {nxt[1]}")
-    else: print("\n下一步 → 第 6 步：角色會說話就要做 Sync Lipsync 對嘴（見 SKILL.md）；第 8 步：跑 check_output.py 並填完檢查表；第 9 步寫試作紀錄；" + upload_hint())
+    else: print("\n下一步 → 第 6 步：對嘴（依角色選工具，見 SKILL.md；做法 A 不用做）；第 8 步：跑 check_output.py 並填完檢查表；第 9 步寫試作紀錄；" + upload_hint())
     return nxt[0] if nxt else "check"
 
 
@@ -167,4 +167,4 @@ if "compose" in steps:
     args = [bg, overlay, voice, ass, final, "--dur", dur, "--right", right, "--bottom", bottom]
     if sub.get("fontsdir"): args += ["--fontsdir", P(sub["fontsdir"])]
     run("compose.py", *args)
-    print(f"\n完成：{final}\n下一步 → 第 6 步：角色會說話就要做 Sync Lipsync 對嘴（見 SKILL.md）；第 8 步：跑 check_output.py 並填完檢查表；第 9 步寫試作紀錄；" + upload_hint())
+    print(f"\n完成：{final}\n下一步 → 第 6 步：對嘴（依角色選工具，見 SKILL.md；做法 A 不用做）；第 8 步：跑 check_output.py 並填完檢查表；第 9 步寫試作紀錄；" + upload_hint())

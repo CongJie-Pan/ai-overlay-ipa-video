@@ -35,6 +35,7 @@ package = false
 
 [voice]
 lufs = -16            # 配音整體響度（LUFS）；true peak 上限 -1.5 dBTP
+tolerance = 0.5       # 成品檢查容許的誤差（±LUFS）
 
 [character]
 height_A = 215        # 做法 A（Q 版、簡單卡通）角色高度 px（以 1280×720 為準）
@@ -350,6 +351,7 @@ sys.exit(0 if ok else 1)
 #!/usr/bin/env python3
 """Pass/fail check of a finished IPA video: automatic checks + a sheet of yes/no questions for people.
 Usage:
+  check_output.py --text phrases.json [--voice-dir voice]      # 影片還沒做：只查台詞和配音檔
   check_output.py 成品.mp4 --ref 原片或背景.mp4 --text phrases.json --voice-dir voice --method C
                   [--placed out/placed.json] [--seams 14.3,25.2,34.4] [--compare 36,38.5] [--out 檢查]
 
@@ -364,15 +366,17 @@ from pathlib import Path
 from common import need_ffmpeg, duration
 
 SKILL = Path(__file__).resolve().parent.parent
-ap = argparse.ArgumentParser(); ap.add_argument("video")
+ap = argparse.ArgumentParser(); ap.add_argument("video", nargs="?")
 ap.add_argument("--ref"); ap.add_argument("--dur", type=float); ap.add_argument("--text"); ap.add_argument("--voice-dir")
 ap.add_argument("--placed"); ap.add_argument("--seams", default=""); ap.add_argument("--compare", default="")
-ap.add_argument("--method", required=True, choices=["A", "B", "C"]); ap.add_argument("--out", default="檢查")
+ap.add_argument("--method", choices=["A", "B", "C"]); ap.add_argument("--out", default="檢查")
 a = ap.parse_args(); need_ffmpeg()
-if not os.path.exists(a.video): sys.exit(f"找不到 {a.video}")
+if not a.video and not a.text: sys.exit("請給成品影片，或用 --text 只查台詞和配音檔")
+if a.video and not a.method: sys.exit("檢查成品要加 --method A、B 或 C")
+if a.video and not os.path.exists(a.video): sys.exit(f"找不到 {a.video}")
 if a.compare and not a.ref: sys.exit("--compare 需要 --ref（對照用的原片）")
 STD = tomllib.load(open(SKILL / "ipa_standard.toml", "rb"))
-out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
+out = Path(a.out)
 # OpenCC 會把這些正確的台灣用詞也換掉（台→臺、打開→開啟…），比對時保留原樣
 KEEP = re.compile("(台|通過|項目|腳本|導入|綁定|像素|對話框|打開|點擊|轉回|念)")
 rows = []  # (狀態, 項目, 結果)；True 過、False 不過、None 沒查
@@ -383,34 +387,37 @@ def ff(*args):
                           encoding="utf-8", errors="replace")
 
 
-info = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_streams", "-of", "json", a.video],
-                                 capture_output=True, text=True, encoding="utf-8").stdout or "{}").get("streams", [])
-v = next((s for s in info if s["codec_type"] == "video"), None)
-au = next((s for s in info if s["codec_type"] == "audio"), None)
-if not v: sys.exit(f"{a.video} 讀不到畫面")
-fps = (lambda n, d: float(n) / float(d))(*v["avg_frame_rate"].split("/"))
-dur = duration(a.video)
+if a.video:
+    out.mkdir(parents=True, exist_ok=True)
+    info = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_streams", "-of", "json", a.video],
+                                     capture_output=True, text=True, encoding="utf-8").stdout or "{}").get("streams", [])
+    v = next((s for s in info if s["codec_type"] == "video"), None)
+    au = next((s for s in info if s["codec_type"] == "audio"), None)
+    if not v: sys.exit(f"{a.video} 讀不到畫面")
+    fps = (lambda n, d: float(n) / float(d))(*v["avg_frame_rate"].split("/"))
+    dur = duration(a.video)
 
-# 1 畫面尺寸
-rows.append((v["width"] == 1280 and v["height"] == 720, "畫面 1280×720", f'{v["width"]}×{v["height"]}'))
-# 2 片長
-want = a.dur or (duration(a.ref) if a.ref else None)
-rows.append((None, "片長和原片相同", "沒有給 --ref 或 --dur") if want is None else
-            (abs(dur - want) <= 0.3, "片長和原片相同（±0.3 秒）", f"成品 {dur:.2f} 秒，應為 {want:.2f} 秒"))
-# 3 響度與整段無聲
-if not au:
-    rows.append((False, "有聲音", "成品沒有音軌"))
-else:
-    lufs = STD["voice"]["lufs"]
-    log = ff("-i", a.video, "-vn", "-af", "ebur128=peak=true", "-f", "null", "-").stderr
-    I, TP = re.findall(r"I:\s+(-?[\d.]+|-inf) LUFS", log), re.findall(r"Peak:\s+(-?[\d.]+|-inf) dBFS", log)
-    i, tp = float(I[-1]), float(TP[-1])
-    rows.append((abs(i - lufs) <= 1, f"響度 {lufs} LUFS（±1）", f"{i:.1f} LUFS"))
-    rows.append((tp <= -0.5, "沒有爆音（true peak ≤ -0.5 dBTP）", f"{tp:.1f} dBTP"))
-    log = ff("-i", a.video, "-vn", "-af", "silencedetect=noise=-50dB:d=2", "-f", "null", "-").stderr
-    sil = [(float(s), float(d)) for s, d in re.findall(r"silence_start: (-?[\d.]+)[\s\S]*?silence_duration: ([\d.]+)", log)]
-    sil = [(s, d) for s, d in sil if s + d < dur - 0.5]  # 片尾淡出不算
-    rows.append((not sil, "中間沒有 2 秒以上完全無聲", "、".join(f"{max(s, 0):.1f} 秒起 {d:.1f} 秒" for s, d in sil) or "沒有"))
+    # 1 畫面尺寸
+    rows.append((v["width"] == 1280 and v["height"] == 720, "畫面 1280×720", f'{v["width"]}×{v["height"]}'))
+    # 2 片長
+    want = a.dur or (duration(a.ref) if a.ref else None)
+    rows.append((None, "片長和原片相同", "沒有給 --ref 或 --dur") if want is None else
+                (abs(dur - want) <= 0.3, "片長和原片相同（±0.3 秒）", f"成品 {dur:.2f} 秒，應為 {want:.2f} 秒"))
+    # 3 響度與整段無聲
+    if not au:
+        rows.append((False, "有聲音", "成品沒有音軌"))
+    else:
+        lufs = STD["voice"]["lufs"]
+        log = ff("-i", a.video, "-vn", "-af", "ebur128=peak=true", "-f", "null", "-").stderr
+        I, TP = re.findall(r"I:\s+(-?[\d.]+|-inf) LUFS", log), re.findall(r"Peak:\s+(-?[\d.]+|-inf) dBFS", log)
+        i, tp = float(I[-1]), float(TP[-1])
+        tol = STD["voice"].get("tolerance", 0.5)
+        rows.append((abs(i - lufs) <= tol, f"響度 {lufs} LUFS（±{tol}）", f"{i:.1f} LUFS"))
+        rows.append((tp <= -0.5, "沒有爆音（true peak ≤ -0.5 dBTP）", f"{tp:.1f} dBTP"))
+        log = ff("-i", a.video, "-vn", "-af", "silencedetect=noise=-50dB:d=2", "-f", "null", "-").stderr
+        sil = [(float(s), float(d)) for s, d in re.findall(r"silence_start: (-?[\d.]+)[\s\S]*?silence_duration: ([\d.]+)", log)]
+        sil = [(s, d) for s, d in sil if s + d < dur - 0.5]  # 片尾淡出不算
+        rows.append((not sil, "中間沒有 2 秒以上完全無聲", "、".join(f"{max(s, 0):.1f} 秒起 {d:.1f} 秒" for s, d in sil) or "沒有"))
 
 # 4 台詞：空白、大陸用字
 lines = []
@@ -442,11 +449,20 @@ if a.text:
 else:
     rows += [(None, "台灣用字用語（OpenCC）", "沒有給 --text"), (None, "每段配音都在而且有聲音", "沒有給 --text")]
 # 6 配音排程
-if a.placed:
+if a.video and a.placed:
     PL = sorted(json.load(open(a.placed, encoding="utf-8")), key=lambda p: p["vstart"])
     bad = [f'{p["id"]} 和 {q["id"]} 重疊' for p, q in zip(PL, PL[1:]) if q["vstart"] < p["vend"] - 0.02]
     bad += [f'{p["id"]} 超過片尾' for p in PL if p["vend"] > dur + 0.05]
     rows.append((not bad, "配音沒有重疊或超過片尾", "；".join(bad) or f"{len(PL)} 段"))
+
+def report():
+    for ok, n, d in rows: print({True: "[過]  ", False: "[不過]", None: "[沒查]"}[ok], n, "—", d)
+    bad, skip = sum(ok is False for ok, *_ in rows), sum(ok is None for ok, *_ in rows)
+    print(f"\n程式檢查：{sum(ok is True for ok, *_ in rows)} 過、{bad} 不過、{skip} 沒查")
+    return 1 if bad else 0
+
+
+if not a.video: sys.exit(report())
 
 # ---- 給人看的圖 ----
 pics = []
@@ -481,10 +497,9 @@ if sheet.exists():  # 不蓋掉已經填好的
     sheet = out / f"檢查表_{k}.md"
 sheet.write_text("\n".join(md) + "\n", encoding="utf-8")
 
-for ok, n, d in rows: print({True: "[過]  ", False: "[不過]", None: "[沒查]"}[ok], n, "—", d)
-bad = sum(ok is False for ok, *_ in rows); skip = sum(ok is None for ok, *_ in rows)
-print(f"\n程式檢查：{sum(ok is True for ok, *_ in rows)} 過、{bad} 不過、{skip} 沒查\n檢查表 → {sheet}（還有 {len(Q)} 題是非題要人或另一個 AI 填）")
-sys.exit(1 if bad else 0)
+rc = report()
+print(f"檢查表 → {sheet}（還有 {len(Q)} 題是非題要人或另一個 AI 填）")
+sys.exit(rc)
 ````
 
 ## scripts/common.py
@@ -1088,7 +1103,7 @@ def status():
         if not ok and nxt is None: nxt = (key, todo)
     if dev: print("偏離統一規格：\n  " + "\n  ".join(dev))
     if nxt: print(f"\n下一步 → {nxt[1]}")
-    else: print("\n下一步 → 第 6 步：角色會說話就要做 Sync Lipsync 對嘴（見 SKILL.md）；第 8 步：跑 check_output.py 並填完檢查表；第 9 步寫試作紀錄；" + upload_hint())
+    else: print("\n下一步 → 第 6 步：對嘴（依角色選工具，見 SKILL.md；做法 A 不用做）；第 8 步：跑 check_output.py 並填完檢查表；第 9 步寫試作紀錄；" + upload_hint())
     return nxt[0] if nxt else "check"
 
 
@@ -1154,7 +1169,7 @@ if "compose" in steps:
     args = [bg, overlay, voice, ass, final, "--dur", dur, "--right", right, "--bottom", bottom]
     if sub.get("fontsdir"): args += ["--fontsdir", P(sub["fontsdir"])]
     run("compose.py", *args)
-    print(f"\n完成：{final}\n下一步 → 第 6 步：角色會說話就要做 Sync Lipsync 對嘴（見 SKILL.md）；第 8 步：跑 check_output.py 並填完檢查表；第 9 步寫試作紀錄；" + upload_hint())
+    print(f"\n完成：{final}\n下一步 → 第 6 步：對嘴（依角色選工具，見 SKILL.md；做法 A 不用做）；第 8 步：跑 check_output.py 並填完檢查表；第 9 步寫試作紀錄；" + upload_hint())
 ````
 
 ## scripts/transcribe.py

@@ -87,7 +87,7 @@ git clone <本 repo 網址>
 | 3 | 依角色改寫腳本，**組員自己逐句確認** | AI＋組員 |
 | 4 | 逐句配音（先試聽 3–6 個候選聲音再選定） | 組員（Higgsfield） |
 | 5 | 角色畫面：做法 A／B（疊加），或做法 C（用 Flow 影片編輯把原片真人換成角色） | 組員（Flow）＋自動 |
-| 6 | **Sync Lipsync 對嘴（角色會說話＋新配音與字幕時必做）** | 組員（Higgsfield）|
+| 6 | 對嘴（寫實角色 Sync Lipsync、簡單卡通 Wan 2.7） | 組員（Higgsfield）|
 | 7 | 合成：排配音 → 角色動畫 → 字幕 → 合成 | 自動 |
 | 8 | 跑 `check_output.py`，再把檢查表的是非題填完（過／不過） | 自動＋組員＋另一個 AI |
 | 9 | 寫試作紀錄 | 組員 |
@@ -111,12 +111,12 @@ git clone <本 repo 網址>
     - `paste_labels.py` 貼回原片圖示。
     - **先選定聲音**，再用 `layout_phrases.py` 逐段排配音。
     - 保留原片背景音樂。
-    - 每個鏡頭做 Sync Lipsync。
+    - 每個鏡頭依角色選工具對嘴。
     - 全段上字幕，包括題目卡。
-    - 組合成片後，由獨立代理人逐格檢查。
+    - 組合成片後，照第 8 步檢查。
   - V008 0:00–1:04 範例約花 130 Higgsfield 點＋60 Flow 點。
 
-> **必要規則：** 只要角色在說話、並播放新配音與字幕，就一定要用 Higgsfield 的 **Sync Lipsync 3** 對嘴，字幕最後才上。只移動配音時間無法真正對齊，因為角色的嘴型仍在說原本的話。
+> **對嘴的目標：** 角色的嘴型要跟著新配音，字幕最後才上。寫實角色用 Sync Lipsync 3，簡單卡通角色用 Wan 2.7，做法 A 不用做。
 
 ### 常用指令
 
@@ -129,6 +129,9 @@ uv run --project <本資料夾> <本資料夾>/scripts/run.py <角色資料夾>/
 
 # 一鍵合成
 uv run --project <本資料夾> <本資料夾>/scripts/run.py <角色資料夾>/config.toml
+
+# 影片還沒做之前，先檢查台詞用語和配音檔
+uv run scripts/check_output.py --text phrases.json --voice-dir voice
 
 # 檢查成品（過／不過），並產生檢查表
 uv run --project <本資料夾> <本資料夾>/scripts/check_output.py 成品.mp4 --ref 背景.mp4 --text script.json --voice-dir voice --method A

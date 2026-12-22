@@ -4,6 +4,7 @@
 
 [voice]
 lufs = -16            # 配音整體響度（LUFS）；true peak 上限 -1.5 dBTP
+tolerance = 0.5       # 成品檢查容許的誤差（±LUFS）
 
 [character]
 height_A = 215        # 做法 A（Q 版、簡單卡通）角色高度 px（以 1280×720 為準）
