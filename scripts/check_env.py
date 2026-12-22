@@ -10,7 +10,7 @@ def item(good, msg, fix=""):
 
 item(sys.version_info >= (3, 11), f"Python {sys.version.split()[0]}", "需要 3.11 以上；uv 會自動處理：uv python install 3.12")
 for mod, pkg in [("faster_whisper", "faster-whisper"), ("librosa", "librosa"), ("soundfile", "soundfile"), ("cv2", "opencv-python-headless"),
-                 ("scipy", "scipy"), ("numpy", "numpy"), ("opencc", "opencc-python-reimplemented"), ("pyloudnorm", "pyloudnorm")]:
+                 ("scipy", "scipy"), ("numpy", "numpy"), ("opencc", "opencc-python-reimplemented"), ("pyloudnorm", "pyloudnorm"), ("parselmouth", "praat-parselmouth")]:
     try: importlib.import_module(mod); item(True, f"套件 {pkg}")
     except Exception: item(False, f"套件 {pkg}", "在技能資料夾執行 uv sync")
 

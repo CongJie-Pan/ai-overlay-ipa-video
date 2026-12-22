@@ -19,10 +19,10 @@ SKILL = Path(__file__).resolve().parent.parent
 ap = argparse.ArgumentParser(); ap.add_argument("video", nargs="?")
 ap.add_argument("--ref"); ap.add_argument("--dur", type=float); ap.add_argument("--text"); ap.add_argument("--voice-dir")
 ap.add_argument("--placed"); ap.add_argument("--seams", default=""); ap.add_argument("--compare", default="")
-ap.add_argument("--method", choices=["A", "B", "C"]); ap.add_argument("--out", default="檢查")
+ap.add_argument("--method", choices=["A", "B", "C", "D"]); ap.add_argument("--out", default="檢查")
 a = ap.parse_args(); need_ffmpeg()
 if not a.video and not a.text: sys.exit("請給成品影片，或用 --text 只查台詞和配音檔")
-if a.video and not a.method: sys.exit("檢查成品要加 --method A、B 或 C")
+if a.video and not a.method: sys.exit("檢查成品要加 --method A、B、C 或 D")
 if a.video and not os.path.exists(a.video): sys.exit(f"找不到 {a.video}")
 if a.compare and not a.ref: sys.exit("--compare 需要 --ref（對照用的原片）")
 STD = tomllib.load(open(SKILL / "ipa_standard.toml", "rb"))
@@ -48,7 +48,7 @@ if a.video:
     dur = duration(a.video)
 
     # 1 畫面尺寸
-    rows.append((v["width"] == 1280 and v["height"] == 720, "畫面 1280×720", f'{v["width"]}×{v["height"]}'))
+    rows.append(((v["width"], v["height"]) in ((1280, 720), (1920, 1080)), "畫面 1280×720 或 1920×1080", f'{v["width"]}×{v["height"]}'))
     # 2 片長
     want = a.dur or (duration(a.ref) if a.ref else None)
     rows.append((None, "片長和原片相同", "沒有給 --ref 或 --dur") if want is None else

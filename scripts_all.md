@@ -20,6 +20,7 @@ dependencies = [
     "opencc-python-reimplemented>=0.1.7",
     "pyloudnorm>=0.1.1",
     "openpyxl>=3.1",
+    "praat-parselmouth>=0.4.5",
 ]
 
 [tool.uv]
@@ -40,6 +41,7 @@ tolerance = 0.5       # 成品檢查容許的誤差（±LUFS）
 [character]
 height_A = 215        # 做法 A（Q 版、簡單卡通）角色高度 px（以 1280×720 為準）
 height_B = 300        # 做法 B（半身老師）角色高度 px
+height_D = 260        # 做法 D（全身卡通）角色高度 px
 right    = 10         # 角色離右邊 px
 bottom   = 6          # 角色離下邊 px
 
@@ -109,6 +111,8 @@ maxchars = 13
 | V008 小Q・有 Q 版身體 | 只有頭會很怪，視線也亂飄 | 製作端 |
 | V008「我是你們的機器人小幫手……小Q！」 | 名字前後有停頓，聽得清楚 | 製作端 |
 | V008 小梅老師・簡單淡入的紅門版 | 不完美，但比重做滑入自然 | 製作端 |
+| V053 小Q・試作 7（定稿） | AI 生成的全身和手勢，畫面「很好」；聲音清理後可接受 | 製作端 |
+| 小Q 聲音「甲3」 | 台灣人念再換成 Skye，並對齊原版音色 | 製作端 |
 | V038 Q 版機器人 | 口語、有語助詞，投入和可信度最高 | 學生 |
 | V038 卡通女老師的台灣真人聲音 | 三支裡聲音最清楚 | 學生 |
 
@@ -120,6 +124,15 @@ maxchars = 13
 | V008 小Q・程式畫嘴型 | 口型太統一；側臉時有殘影、對不齊 | 製作端 |
 | V008 小Q・「小Q！」單獨一段 | 念太快，和下一句黏在一起 | 製作端 |
 | V008 小梅老師・重做滑入換照片 | 效果不好，退回上一版 | 製作端 |
+| V053 小Q・單張圖只動嘴 | 太單調，要有肢體動作、思考和表情 | 製作端 |
+| V053 小Q・程式畫身體（試作 3、4） | 身體不好看 | 製作端 |
+| V053 小Q・胸口藍點、眉毛 | 要忠於原本的設計 | 製作端 |
+| V053 小Q・換聲後沒清理、音效疊到話上 | 聽起來有雜訊、不乾淨 | 製作端 |
+| 開源對嘴 LongCat 試片 | 嘴型偏大、小Q 長出眉毛 | 製作端 |
+| 配音・硬拉音高的活潑版 | 太 outgoing，平穩版比較舒服 | 製作端 |
+| 小梅・套用「看見自然」哥哥的風格 | 和小梅一般老師的人設不合 | 製作端 |
+| 試剪・自己加停格出題 | 要保持原片連續 | 製作端 |
+| 台詞・「好朋友」「手牽手」「洗澡」 | 對六年級太幼稚 | 製作端 |
 | V038 嚴肅男老師 | 看起來很兇、一直講、沒有配樂更沉悶 | 學生 |
 | V038 AI 配音的捲舌、大陸腔 | 有學生因此不想再看 | 學生 |
 | V038 女老師只照念旁白 | 「不像教學」 | 學生 |
@@ -195,6 +208,20 @@ ask = "整支聽完，沒有捲舌、兒化音、大陸讀音或念錯的字嗎�
 why = "V038 訪談：口音是學生的第一道門檻，有學生因此不想再看。"
 
 [[q]]
+id = "noise"
+method = ""
+who = "人"
+ask = "戴耳機聽，人聲乾淨嗎？（沒有沙沙聲、滴答聲，也沒有音效疊在說話上）"
+why = "V053 試作 5、6 連續兩版被說聲音不乾淨。"
+
+[[q]]
+id = "body"
+method = "D"
+who = "人"
+ask = "角色的手、眼睛和身體每一段都和角色圖一樣，手勢也配合當下的台詞嗎？"
+why = "V053：AI 片段長出五根手指、眉毛、藍眼睛，還多畫一台腳踏車。"
+
+[[q]]
 id = "pace"
 method = ""
 who = "人"
@@ -252,8 +279,9 @@ why = "最後一題。這題不過，請寫一句原因。"
 （要做什麼、給誰看、為什麼。例：把 V008 0:00–1:04 的主持人換成嚴肅男老師，給國小六年級學生看，用來和小梅老師、小Q 比較。）
 
 ## 背景
-- 做法（A／B／C）：
+- 做法（A／B／C／D）：
 - 原片與範圍：
+- 原片授權（能不能改作、出處）：
 - 先讀的檔案：`taste.md`、同一支影片其他角色的試作紀錄與 `文案.md`
 
 ## 完成的樣子
@@ -320,7 +348,7 @@ def item(good, msg, fix=""):
 
 item(sys.version_info >= (3, 11), f"Python {sys.version.split()[0]}", "需要 3.11 以上；uv 會自動處理：uv python install 3.12")
 for mod, pkg in [("faster_whisper", "faster-whisper"), ("librosa", "librosa"), ("soundfile", "soundfile"), ("cv2", "opencv-python-headless"),
-                 ("scipy", "scipy"), ("numpy", "numpy"), ("opencc", "opencc-python-reimplemented"), ("pyloudnorm", "pyloudnorm")]:
+                 ("scipy", "scipy"), ("numpy", "numpy"), ("opencc", "opencc-python-reimplemented"), ("pyloudnorm", "pyloudnorm"), ("parselmouth", "praat-parselmouth")]:
     try: importlib.import_module(mod); item(True, f"套件 {pkg}")
     except Exception: item(False, f"套件 {pkg}", "在技能資料夾執行 uv sync")
 
@@ -369,10 +397,10 @@ SKILL = Path(__file__).resolve().parent.parent
 ap = argparse.ArgumentParser(); ap.add_argument("video", nargs="?")
 ap.add_argument("--ref"); ap.add_argument("--dur", type=float); ap.add_argument("--text"); ap.add_argument("--voice-dir")
 ap.add_argument("--placed"); ap.add_argument("--seams", default=""); ap.add_argument("--compare", default="")
-ap.add_argument("--method", choices=["A", "B", "C"]); ap.add_argument("--out", default="檢查")
+ap.add_argument("--method", choices=["A", "B", "C", "D"]); ap.add_argument("--out", default="檢查")
 a = ap.parse_args(); need_ffmpeg()
 if not a.video and not a.text: sys.exit("請給成品影片，或用 --text 只查台詞和配音檔")
-if a.video and not a.method: sys.exit("檢查成品要加 --method A、B 或 C")
+if a.video and not a.method: sys.exit("檢查成品要加 --method A、B、C 或 D")
 if a.video and not os.path.exists(a.video): sys.exit(f"找不到 {a.video}")
 if a.compare and not a.ref: sys.exit("--compare 需要 --ref（對照用的原片）")
 STD = tomllib.load(open(SKILL / "ipa_standard.toml", "rb"))
@@ -398,7 +426,7 @@ if a.video:
     dur = duration(a.video)
 
     # 1 畫面尺寸
-    rows.append((v["width"] == 1280 and v["height"] == 720, "畫面 1280×720", f'{v["width"]}×{v["height"]}'))
+    rows.append(((v["width"], v["height"]) in ((1280, 720), (1920, 1080)), "畫面 1280×720 或 1920×1080", f'{v["width"]}×{v["height"]}'))
     # 2 片長
     want = a.dur or (duration(a.ref) if a.ref else None)
     rows.append((None, "片長和原片相同", "沒有給 --ref 或 --dur") if want is None else
@@ -705,6 +733,65 @@ if __name__ == "__main__":
     elif not row[bc]: print(f"  {bc}：尚未產生 → 請找負責人去字幕")
 ````
 
+## scripts/make_bgm.py
+
+````python
+#!/usr/bin/env python3
+"""輕背景音樂＋音效，全部由程式合成（沒有用別人的音樂，沒有授權問題），並和配音混音。
+用法: make_bgm.py voice.wav OUT_DIR --dur 42.5 [--sfx sfx.json] [--lufs -16]
+sfx.json = [[秒, 種類, 音量], ...]，種類: pop（開場、換話題）、up／down（滑音）、ding（答對、驚喜）；音量約 0.2–0.45。
+音效只放在沒有說話的空檔，疊在話上會像雜訊（V053 試作 5 被退回的原因之一）；疊到時會提醒。
+輸出: mix.wav（整體響度 -16 LUFS）、music.wav、sfx.wav。音樂比人聲低 21 dB，說話時再降 5 dB。"""
+import argparse,json,os,subprocess,numpy as np,librosa,soundfile as sf,pyloudnorm
+from common import need_ffmpeg
+from scipy.signal import butter,sosfiltfilt,fftconvolve
+ap=argparse.ArgumentParser();ap.add_argument("voice");ap.add_argument("out");ap.add_argument("--dur",type=float,required=True);ap.add_argument("--sfx");ap.add_argument("--lufs",type=float,default=-16)
+a=ap.parse_args();need_ffmpeg();od,D=a.out,a.dur;SR=48000;N=int(D*SR);rng=np.random.default_rng(1)
+v,_=librosa.load(a.voice,sr=SR,mono=True);v=v.astype(float);v=np.pad(v,(0,max(0,N-len(v))))[:N]
+hz=lambda m:440*2**((m-69)/12)
+def put(b,x,t,g=1):
+    i=int(t*SR);x=x[:max(0,len(b)-i)];b[i:i+len(x)]+=g*x
+def mallet(m,d=1.1):      # 柔和木琴
+    t=np.arange(int(d*SR))/SR;f=hz(m);x=np.sin(2*np.pi*f*t)*np.exp(-t*5)+.22*np.sin(2*np.pi*3.93*f*t)*np.exp(-t*22);return x*np.minimum(1,t/.004)
+def pad(ms,d):
+    t=np.arange(int(d*SR))/SR;e=np.minimum(1,t/.7)*np.minimum(1,(d-t)/.7);return e*sum(np.sin(2*np.pi*hz(m)*t+i)+.4*np.sin(2*np.pi*hz(m)*1.003*t) for i,m in enumerate(ms))/len(ms)
+lp=lambda x,f:sosfiltfilt(butter(2,f,"low",fs=SR,output="sos"),x)
+# 音樂：92 BPM，每和弦兩小節一半
+bt=60/92;mu=np.zeros(N);CH=[(48,[60,64,67]),(45,[60,64,69]),(41,[60,65,69]),(43,[59,62,67])]
+PAT=[0,None,2,None,1,None,2,1];k=0;t=0
+while t<D:
+    b,c=CH[k%4];put(mu,pad([x-12 for x in c]+[c[0]],bt*4+.7),t,.16);put(mu,mallet(b,1.6),t,.45);put(mu,mallet(b+7,1.2),t+2*bt,.25)
+    for j,p in enumerate(PAT):
+        if p is not None:put(mu,mallet(c[p]+12),t+j*bt/2+rng.uniform(0,.008),.26+.05*(j%4==0))
+    t+=bt*4;k+=1
+ir=rng.normal(0,1,int(1.1*SR))*np.exp(-np.arange(int(1.1*SR))/SR*6);ir=lp(ir,4000);ir/=np.sqrt((ir**2).sum())
+mu=lp(mu+.22*fftconvolve(mu,ir)[:N],3800)
+tt=np.arange(N)/SR;mu*=np.minimum(1,tt/.8)*np.clip((D-tt)/1.8,0,1)
+# 音效：短、輕
+fx=np.zeros(N)
+def pop(f=520,d=.11):t=np.arange(int(d*SR))/SR;return np.sin(2*np.pi*(f*t+f*2.2*t*t))*np.exp(-t*32)*np.minimum(1,t/.003)
+def slide(f0,f1,d):t=np.linspace(0,1,int(d*SR));f=f0*(f1/f0)**t;return np.sin(2*np.pi*np.cumsum(f)/SR)*np.sin(np.pi*t)**.8
+KIND={"pop":lambda:pop(),"up":lambda:slide(420,760,.22),"down":lambda:slide(560,330,.4),"ding":lambda:mallet(88)}
+E=[(t,KIND[k](),g) for t,k,g in (json.load(open(a.sfx,encoding="utf-8")) if a.sfx else [])]
+for t,x,g in E:put(fx,x,t,g)
+fx=fx+.12*fftconvolve(fx,ir)[:N]
+# 音量：音樂比人聲低，說話時再往下壓
+en=np.sqrt(np.maximum(0,lp(v**2,3)));act=en>.02;rv=np.sqrt((v[act]**2).mean());db=lambda x:10**(x/20)
+mu*=rv*db(-21)/np.sqrt((mu[SR:-2*SR]**2).mean());
+for t,x,g in E:
+    i=int(t*SR);n=int(min(len(x),.25*SR))
+    if act[i:i+n].mean()>.3:print(f"⚠ {t} 秒的音效疊到說話，請移到空檔")
+duck=np.clip(lp(act.astype(float),1.2),0,1);mu*=db(-5*duck)
+fx*=rv*db(-4)/max(abs(fx).max(),1e-9)
+r=lambda x,m:20*np.log10(np.sqrt((x[m]**2).mean())/rv)
+print("music vs voice dB: talking %.1f, gaps %.1f; sfx peak vs voice rms %.1f"%(r(mu,act),r(mu,~act),20*np.log10(max(abs(fx).max(),1e-9)/rv)))
+os.makedirs(od,exist_ok=True);mix=v+mu+fx;mix*=10**((a.lufs-pyloudnorm.Meter(SR).integrated_loudness(mix))/20)
+for n,x in(("mix",mix),("music",mu),("sfx",fx)):sf.write(f"{od}/{n}.wav",x,SR,subtype="FLOAT")
+# 少數突出的峰值用限幅器壓到 -1.5 dBTP 以下，整體響度不變
+t=f"{od}/_raw.wav";os.replace(f"{od}/mix.wav",t);subprocess.run(["ffmpeg","-v","error","-y","-i",t,"-af","aresample=192000,alimiter=limit=0.8:level=false,aresample=48000","-c:a","pcm_s16le",f"{od}/mix.wav"],check=True);os.remove(t)
+y,_=sf.read(f"{od}/mix.wav");print("mix %.1f LUFS, peak %.1f dBFS"%(pyloudnorm.Meter(SR).integrated_loudness(y),20*np.log10(abs(y).max())))
+````
+
 ## scripts/make_subs.py
 
 ````python
@@ -758,6 +845,235 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """)
     for st, en, t in cues: f.write(f"Dialogue: 0,{ts(st)},{ts(en)},D,,0,0,0,,{t}\n")
 print(len(cues), "cues")
+````
+
+## scripts/mascot_clips_h3.py
+
+````python
+"""做法 D：在 Colab 用 MiniMax H3（ComfyUI）把一張綠幕角色圖變成動作片段。只在 Colab 執行，不用裝在自己的電腦。
+用法: python mascot_clips_h3.py 名稱:seed:步數:加速版 ...    例: python mascot_clips_h3.py c1:2:8:1 c2:2:8:1
+事前準備: ComfyUI 在 /content/ComfyUI，下面 wf() 列的 4 個模型檔放進對應的 models 子資料夾；
+768×768 綠幕全身角色圖存成 /content/ComfyUI/input/mascot.png。
+輸出: /content/clips/<名稱>_s<seed>_<步數>t.mp4（24 fps）。新動作寫進 /content/clips.json：{"名稱": ["英文動作", 格數]}。
+每段首尾都用同一張圖，所以片段可以任意接。下面 8 段動作取自 V053（8 步加速版）；外觀描述是最後定稿的寫法。"""
+import json,os,sys,time,subprocess,urllib.request,urllib.error,glob,shutil
+C='/content/ComfyUI'
+# 只描述想要的樣子。寫「不要眉毛／藍眼睛」反而會長出來（V053 實測），所以這裡沒有否定句的外觀描述。
+BASE=("The first and last pictures are the same drawing: a cute 2D cartoon mascot, a soft cream-white plush-like figure, full body, flat hand-drawn picture-book style, round head, rounded ears, tiny smile, plain round belly, short arms with mitten hands, short legs, thick black outlines, soft lavender shading. "
+"Its eyes are two simple flat pure-black ovals, identical to the first picture in every frame; the eyes stay open the whole time. The face has only two eyes and one tiny mouth. "
+"One continuous shot, locked static camera. The mascot stays in the same spot, same size, same drawing style and proportions from start to end; feet stay planted. The background is one flat solid pure green from edge to edge, and the mascot is the only thing in the picture. "
+"The mouth stays a small closed smile. Smooth, lively, expressive cartoon acting with clear big arm gestures. The face keeps facing the viewer. The hands are always the same simple rounded mittens as in the first picture: one thumb and one solid rounded shape. Action: ")
+END=' At the end it returns smoothly to the relaxed standing pose with both arms down, exactly like the last picture. Audio: silence.'
+CL={
+"c1": [
+"it raises its arm on the left side of the picture and waves hello cheerfully for the first second and a half, eyes curving into happy arcs, then brings both hands together in front of its chest and opens both arms wide to the sides, presenting something big, leaning forward a little with excitement.",
+107
+],
+"c2": [
+"it turns its body slightly and points clearly with one arm up toward the upper left side of the picture, looking there with its eyes, nods its head twice while still pointing, then lowers the arm.",
+107
+],
+"c3": [
+"it brings its two mitten hands together in front of its chest, then rolls its two hands around each other in front of its belly like turning gears for two seconds, then raises one arm high and swings it in a big happy circle, bouncing slightly.",
+141
+],
+"c4": [
+"it hops a little in surprise with both arms lifting out to the sides; then it tilts its head to one side and rests one mitten under its chin, below the mouth, thinking, the whole mouth staying visible; then it opens the other arm toward the left side of the picture as if explaining, and slowly tilts its head the other way, still thinking.",
+124
+],
+"c5": [
+"it leans and points with one arm toward the left side of the picture, moving the arm slowly in a circle as if following a turning wheel; then both hands fly up in amazement; then it bounces with joy with both arms raised, eyes curving into happy arcs.",
+158
+],
+"c6": [
+"it holds both mitten fists forward side by side at chest height and rocks its whole body left and right and up and down in a quick happy rhythm, like marching on the spot, hands empty; then it points happily with one open arm toward the left side of the picture, eyes curving into happy arcs.",
+107
+],
+"c7": [
+"it stretches one arm out to the left side of the picture and leans that way, then stretches the other arm out to the right side of the picture and leans that way, then shrugs with both arms open and head tilted, curious.",
+107
+],
+"c8": [
+"it rolls both fists forward in circles in front of its belly while leaning its body to the left, then stops, then rolls both fists the opposite way while leaning back to the right, then gives a happy little wave with one hand.",
+192
+]
+}
+if os.path.exists('/content/clips.json'):CL.update(json.load(open('/content/clips.json')))
+def wf(name,act,length,seed,steps,turbo,w=768,h=768):
+    g={
+    'v':['VAELoader',dict(vae_name='minimax_h3_video_vae_int8_convrot.safetensors')],
+    'c':['CLIPLoader',dict(clip_name='qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors',type='minimax',device='default')],
+    'u':['UNETLoader',dict(unet_name='minimax_h3_fl2va_pruned_int8_convrot.safetensors',weight_dtype='default')],
+    'i':['LoadImage',dict(image='mascot.png')],
+    'n':['RandomNoise',dict(noise_seed=seed)],
+    's':['KSamplerSelect',dict(sampler_name='res_multistep')],
+    'e':['MiniMaxH3ImageToVideo',dict(clip=['c',0],vae=['v',0],first_frame=['i',0],last_frame=['i',0],prompt=BASE+act+END,width=w,height=h,length=length)],
+    'd':['VAEDecode',dict(samples=['k',0],vae=['v',0])],
+    'cv':['CreateVideo',dict(images=['d',0],fps=24)],
+    'o':['SaveVideo',dict(video=['cv',0],filename_prefix=name,format='auto',codec='auto')]}
+    m='u'
+    if turbo:
+        g['l']=['LoraLoaderModelOnly',dict(model=['u',0],lora_name='minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors',strength_model=1.0)];m='l'
+    g['b']=['BasicScheduler',dict(model=[m,0],scheduler='simple',steps=steps,denoise=1.0)]
+    g['g']=['BasicGuider',dict(model=[m,0],conditioning=['e',0])]
+    g['k']=['SamplerCustomAdvanced',dict(noise=['n',0],guider=['g',0],sampler=['s',0],sigmas=['b',0],latent_image=['e',1])]
+    return {k:dict(class_type=a,inputs=b) for k,(a,b) in g.items()}
+def req(p,d=None):
+    r=urllib.request.Request('http://127.0.0.1:8188'+p,data=None if d is None else json.dumps(d).encode(),headers={'Content-Type':'application/json'})
+    try:return json.loads(urllib.request.urlopen(r,timeout=30).read())
+    except urllib.error.HTTPError as e:return dict(err=e.read().decode()[:3000])
+def up():
+    try:req('/queue');return True
+    except Exception:return False
+if not up():
+    subprocess.Popen(f'cd {C} && nohup python main.py --disable-auto-launch > /content/comfy.log 2>&1',shell=True,start_new_session=True)
+    for _ in range(90):
+        if up():break
+        time.sleep(2)
+os.makedirs('/content/clips',exist_ok=True)
+for a in sys.argv[1:]:
+    n,seed,steps,turbo=a.split(':');act,L=CL[n];t=time.time();tag=f'{n}_s{seed}_{steps}{"t" if turbo=="1" else ""}'
+    r=req('/prompt',dict(prompt=wf(tag,act,L,int(seed),int(steps),turbo=='1')))
+    if 'prompt_id' not in r:print('[H3] FAIL',tag,json.dumps(r)[:2500],flush=True);continue
+    while 1:
+        h=req('/history/'+r['prompt_id'])
+        if r['prompt_id'] in h:break
+        time.sleep(2)
+    st=h[r['prompt_id']]['status'];f=sorted(glob.glob(f'{C}/output/{tag}_*.mp4'))
+    if f:shutil.copy(f[-1],f'/content/clips/{tag}.mp4')
+    print('[H3]',tag,st['status_str'],'%.0fs'%(time.time()-t),'' if f else json.dumps(st)[-1800:],flush=True)
+print('[H3] ALLDONE',flush=True)
+````
+
+## scripts/mascot_overlay.py
+
+````python
+#!/usr/bin/env python3
+"""做法 D：AI 生成的綠幕動作片段 → 去背、擦掉 AI 畫的嘴、照配音逐格畫嘴，輸出透明疊加影片。
+用法: mascot_overlay.py voice.wav plan.json overlay.mov --dur 42.5 [--height 390] [--fps 30]
+plan.json = [[開始秒, 結束秒, "片段.mp4", 片段起始格, 片段結束格], ...]
+  片段路徑相對 plan.json；片段會自動變速填滿這段時間。最後可加 {"55": 56}，表示第 55 格改用第 56 格（跳過怪異的單格）。
+--height 是輸出影片的像素（1920×1080 用 390，1280×720 用 260）。
+只適用淺色臉、兩顆黑色橢圓眼睛、一張小嘴的角色（例：小Q）；會順便擦掉多長出的眉毛、補黑眼睛反光。
+輸出接 compose.py 疊到背景上。V053 驗證過（768×768、24 fps 的片段）。"""
+import argparse,json,os,subprocess,math
+import numpy as np,cv2,librosa
+from common import need_ffmpeg
+ap=argparse.ArgumentParser()
+for k in("voice","plan","out"):ap.add_argument(k)
+ap.add_argument("--dur",type=float,required=True);ap.add_argument("--t0",type=float,default=0);ap.add_argument("--height",dest="h",type=int,default=390);ap.add_argument("--fps",type=int,default=30)
+a=ap.parse_args();need_ffmpeg();FPS=a.fps;S=16
+y,SR=librosa.load(a.voice,sr=24000);hop=SR//FPS
+rms=librosa.feature.rms(y=y,frame_length=hop*2,hop_length=hop)[0]
+env=np.clip(rms/(np.percentile(rms[rms>1e-3],88)+1e-6),0,1)**.8;env=np.convolve(env,[.2,.6,.2],"same")
+cen=librosa.feature.spectral_centroid(y=y,sr=SR,n_fft=2048,hop_length=hop)[0];on=env>.15
+lo,hi=np.percentile(cen[on],[15,85]);wid=np.convolve(np.clip((cen-lo)/(hi-lo),0,1),[.25,.5,.25],"same")
+def key(f):
+    f=f.astype(np.int16);b,g,r=f[...,0],f[...,1],f[...,2];m=np.maximum(b,r);d=g-m
+    al=np.clip(255-(d.astype(np.int32)-18)*255//110,0,255).astype(np.uint8);g=np.minimum(g,m)
+    n,lab,st,_=cv2.connectedComponentsWithStats((al>40).astype(np.uint8))
+    if n>2:
+        k=1+int(np.argmax(st[1:,4]));keep=cv2.dilate((lab==k).astype(np.uint8),np.ones((5,5),np.uint8));al=al*keep
+    return np.dstack([b,g,r,al]).clip(0,255).astype(np.uint8)
+def face(rg):
+    """找兩眼和嘴（頭部輪廓內的獨立黑塊）"""
+    dk=((rg[...,:3].max(2)<95)&(rg[...,3]>200)).astype(np.uint8);n,lab,st,ce=cv2.connectedComponentsWithStats(dk)
+    H=rg.shape[0];ys=np.where(rg[...,3].max(1)>128)[0];top=ys[0]
+    c=[(i,*st[i],*ce[i]) for i in range(1,n) if 25<st[i][4]<6000 and top+30<ce[i][1]<top+.62*(ys[-1]-top)]
+    return lab,c
+class Cap:
+    def __init__(s,p):
+        v=cv2.VideoCapture(p);s.f=[]
+        if not v.isOpened():raise SystemExit(f"讀不到片段：{p}")
+        while 1:
+            ok,f=v.read()
+            if not ok:break
+            s.f.append(f)
+INK=(24,22,24,255);RED=(110,110,235,255);q=lambda p:(int(round(p[0]*S)),int(round(p[1]*S)))
+def mouth(rg,c,ang,sc,e,w,erase):
+    (mx,my)=c;out=rg
+    if erase is not None:
+        m=cv2.dilate(erase,np.ones((9,9),np.uint8));x,y,ww,hh=cv2.boundingRect(m);p=14
+        y0,y1,x0,x1=max(0,y-p),y+hh+p,max(0,x-p),x+ww+p
+        out[y0:y1,x0:x1,:3]=cv2.inpaint(out[y0:y1,x0:x1,:3].copy(),m[y0:y1,x0:x1],5,cv2.INPAINT_TELEA)
+    A=math.degrees(ang)
+    if e<=.15:
+        cv2.ellipse(out,q((mx,my-6*sc)),q((21*sc,14*sc)),A,15,165,INK,max(2,int(8*sc)),cv2.LINE_AA,4);return
+    mw,mh=(17+12*w+4*e)*sc,(5+17*e)*(1.12-.25*w)*sc
+    cc=(mx,my+mh*.35)
+    if w>.35:
+        th=np.linspace(0,np.pi,24);P=[(-mw+2*mw*u,-3*sc*math.sin(math.pi*u)) for u in np.linspace(0,1,12)]+[(mw*math.cos(t),mh*1.7*math.sin(t)) for t in th]
+        ca,sa=math.cos(ang),math.sin(ang);P=np.array([q((mx+u*ca-v*sa,my+u*sa+v*ca)) for u,v in P],np.int32)
+        cv2.fillPoly(out,[P],(40,30,70,255),cv2.LINE_AA,4)
+        if mh>10*sc:cv2.ellipse(out,q((mx-mh*1.1*sa,my+mh*1.1*ca)),q((mw*.5,mh*.32)),A,0,360,RED,-1,cv2.LINE_AA,4)
+        cv2.polylines(out,[P],True,INK,max(2,int(7*sc)),cv2.LINE_AA,4)
+    else:
+        cv2.ellipse(out,q(cc),q((mw,mh)),A,0,360,(40,30,70,255),-1,cv2.LINE_AA,4)
+        if mh>10*sc:cv2.ellipse(out,q((cc[0],cc[1]+mh*.45)),q((mw*.6,mh*.32)),A,0,360,RED,-1,cv2.LINE_AA,4)
+        cv2.ellipse(out,q(cc),q((mw,mh)),A,0,360,INK,max(2,int(7*sc)),cv2.LINE_AA,4)
+def fill(m):
+    c,_=cv2.findContours(m,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE);o=np.zeros_like(m);cv2.drawContours(o,c,-1,255,-1);return o
+def track(fr):
+    """逐格找嘴的位置與臉的傾斜；找不到就內插"""
+    T=[];pm=None;A0=None
+    for f in fr:
+        rg=key(f);lab,c=face(rg);best=None
+        eyes=[z for z in c if z[5]>120]
+        for i in range(len(eyes)):
+            for j in range(i+1,len(eyes)):
+                A,B=sorted((eyes[i],eyes[j]),key=lambda z:z[6]);dx,dy=B[6]-A[6],B[7]-A[7]
+                if 70<dx<190 and abs(dy)<.45*dx and .4<A[5]/B[5]<2.5:
+                    mid=((A[6]+B[6])/2,(A[7]+B[7])/2);s=-abs(dx-122)-(0 if pm is None else .5*math.hypot(mid[0]-pm[0],mid[1]-pm[1]))
+                    if best is None or s>best[0]:best=(s,A,B,mid)
+        if best is None:T.append(None);continue
+        _,A,B,mid=best;pm=mid;ang=math.atan2(B[7]-A[7],B[6]-A[6]);mo=None
+        for z in c:
+            if z[0] in(A[0],B[0]):continue
+            u=(z[6]-mid[0])*math.cos(ang)+(z[7]-mid[1])*math.sin(ang);v=-(z[6]-mid[0])*math.sin(ang)+(z[7]-mid[1])*math.cos(ang)
+            if abs(u)<45 and 12<v<95 and (mo is None or z[5]>mo[5]):mo=z
+        bw=np.zeros(lab.shape,np.uint8);alt=None
+        if mo is None:
+            i16=rg.astype(np.int16);red=(i16[...,2]-i16[...,0]>80)&(rg[...,2]>120);Y,X=np.mgrid[0:lab.shape[0],0:lab.shape[1]]
+            U=(X-mid[0])*math.cos(ang)+(Y-mid[1])*math.sin(ang);V=-(X-mid[0])*math.sin(ang)+(Y-mid[1])*math.cos(ang);red&=(abs(U)<45)&(V>5)&(V<85)
+            if red.sum()>40:
+                g=cv2.dilate(red.astype(np.uint8)*255,np.ones((17,17),np.uint8));g[V>V[red].max()+4]=0;alt=((X[red].mean(),Y[red].mean()-6),g)
+        for z in c:
+            if z[0] in(A[0],B[0]) or z[5]>500:continue
+            u=(z[6]-mid[0])*math.cos(ang)+(z[7]-mid[1])*math.sin(ang);v=-(z[6]-mid[0])*math.sin(ang)+(z[7]-mid[1])*math.cos(ang)
+            if abs(u)<105 and -75<v<-20:bw[lab==z[0]]=255
+        ey=fill(((lab==A[0])|(lab==B[0])).astype(np.uint8)*255);ey=ey if min(A[5],B[5])>450 else None
+        if A0 is None:A0=(A[5]+B[5])/2
+        hf=[(z[0],(z[1]+z[3]/2,z[2]+z[4]/2),z[4]) for z in(A,B)] if .3*A0<(A[5]+B[5])/2<.86*A0 and min(A[5]/(A[3]*A[4]),B[5]/(B[3]*B[4]))>.6 else None
+        T.append(dict(hf=hf,lab0=lab if hf else None,bw=bw if bw.any() else None,ey=ey,mid=mid,ang=ang,d=math.hypot(B[6]-A[6],B[7]-A[7]),m=(alt[0] if alt else None) if mo is None else (mo[6],mo[7]),lab=(alt[1] if alt else None) if mo is None else fill((lab==mo[0]).astype(np.uint8)*255)))
+    return T
+if __name__=="__main__":
+    root=os.path.dirname(os.path.abspath(a.plan));plan=[x for x in json.load(open(a.plan,encoding="utf-8")) if x[1]>a.t0 and x[0]<a.dur]
+    if not plan:raise SystemExit("plan.json 在這段時間沒有任何片段")
+    for x in plan:x[2]=os.path.join(root,x[2])
+    caps={p[2]:Cap(p[2]) for p in plan};tr={k:track(v.f) for k,v in caps.items()}
+    q0=key(next(iter(caps.values())).f[0]);ys=np.where(q0[...,3].max(1)>128)[0];sc=a.h/(ys[-1]-ys[0]);H0,W0=q0.shape[:2]
+    W,H=int(W0*sc)//2*2,int((ys[-1]+14)*sc)//2*2
+    for k,t in tr.items():print(k,len(t),"沒抓到眼睛",sum(x is None for x in t),"沒抓到嘴",sum(x is not None and x["m"] is None for x in t))
+    p=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","bgra","-s",f"{W}x{H}","-r",str(FPS),"-i","-","-c:v","qtrle","-pix_fmt","argb",a.out],stdin=subprocess.PIPE)
+    for i in range(round(a.t0*FPS),round(a.dur*FPS)):
+        t=i/FPS;s=next((x for x in plan if x[0]<=t<x[1]),plan[-1]);u=(t-s[0])/(s[1]-s[0]);k=int(round(s[3]+u*(s[4]-s[3])));k=min(max(k,0),len(caps[s[2]].f)-1);k=s[5].get(str(k),k) if len(s)>5 else k
+        rg=key(caps[s[2]].f[k]);T=tr[s[2]];x=T[k]
+        e=env[min(i,len(env)-1)];w=wid[min(i,len(wid)-1)]
+        if x is not None:
+            if x["bw"] is not None:
+                m=cv2.dilate(x["bw"],np.ones((9,9),np.uint8));rg[...,:3]=cv2.inpaint(rg[...,:3].copy(),m,5,cv2.INPAINT_TELEA)
+            if x["ey"] is not None:
+                br=(rg[...,:3].max(2)>=95)&(cv2.erode(x["ey"],np.ones((3,3),np.uint8))>0);rg[br,:3]=(12,14,14)
+            if x["hf"] is not None:
+                m=cv2.dilate(np.isin(x["lab0"],[h[0] for h in x["hf"]]).astype(np.uint8)*255,np.ones((9,9),np.uint8));rg[...,:3]=cv2.inpaint(rg[...,:3].copy(),m,5,cv2.INPAINT_TELEA)
+                for _,pp,hh in x["hf"]:cv2.ellipse(rg,q(pp),q((13,max(7,hh*.45))),math.degrees(x["ang"]),0,360,(12,14,14,255),-1,cv2.LINE_AA,4)
+            ds=x["d"]/122.;pos=(x["mid"][0]-math.sin(x["ang"])*46*ds,x["mid"][1]+math.cos(x["ang"])*46*ds)
+            if x["m"] is not None:pos=x["m"]
+            if x["lab"] is not None:mouth(rg,pos,x["ang"],1.2*ds,e,w,x["lab"])
+        A=rg[...,3:4].astype(np.float32)/255;pm=np.dstack([rg[...,:3]*A,rg[...,3]]).astype(np.uint8)
+        o=cv2.resize(pm[:ys[-1]+14],(W,H),interpolation=cv2.INTER_AREA).astype(np.float32);al=np.maximum(o[...,3:4],1);o[...,:3]=np.minimum(255,o[...,:3]*255/al)
+        p.stdin.write(o.astype(np.uint8).tobytes())
+    p.stdin.close();p.wait();print("size",W,H)
 ````
 
 ## scripts/paste_labels.py
@@ -995,6 +1311,61 @@ for k in range(int(a.dur * FPS)):
     cv2.imwrite(os.path.join(fd, f"{k:05d}.png"), cv2.resize(cv2.merge([bb, g, r, al])[y0:y1, x0:x1], (W, a.height), interpolation=cv2.INTER_AREA))
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", os.path.join(fd, "%05d.png"), "-c:v", "qtrle", "-pix_fmt", "argb", os.path.join(a.out, "overlay.mov")], check=True)
 print("overlay.mov", W, a.height)
+````
+
+## scripts/record_pack.py
+
+````python
+#!/usr/bin/env python3
+"""真人錄音 → 換聲（Higgsfield voice_change）前後的切句。把句子緊接在一起再換聲，只為說話的秒數付點數。
+1) 打包: record_pack.py pack 錄音.mp3 phrases.json OUT [--segs segs.json]
+   依停頓切成和 phrases.json 一樣多句，輸出 OUT/packed.wav（上傳去換聲）和 OUT/packed.json（每句位置）。
+   錄音有重念、切出的句數對不上時會列出每段時間；把正確的寫成 segs.json：[[開始,結束], ...]（每句一組）再跑一次。
+2) 拆開: record_pack.py unpack 換聲後.wav OUT/packed.json VOICE_DIR [--scale 1]
+   輸出 VOICE_DIR/p01.wav…，接 layout_phrases.py。--scale 填 voice_match.py 印出的時間比例。
+"""
+import argparse, json, os, sys
+import numpy as np, librosa, soundfile as sf
+import common  # utf-8 console on Windows
+
+ap = argparse.ArgumentParser(); sub = ap.add_subparsers(dest="cmd", required=True)
+p = sub.add_parser("pack"); p.add_argument("rec"); p.add_argument("phrases"); p.add_argument("out"); p.add_argument("--segs")
+u = sub.add_parser("unpack"); u.add_argument("wav"); u.add_argument("pos"); u.add_argument("voice_dir"); u.add_argument("--scale", type=float, default=1)
+a = ap.parse_args(); GAP = .17
+
+
+def fade(x, sr, sec):
+    f = min(int(sec * sr), len(x) // 2); x = x.copy(); x[:f] *= np.linspace(0, 1, f); x[-f:] *= np.linspace(1, 0, f); return x
+
+
+if a.cmd == "pack":
+    P = json.load(open(a.phrases, encoding="utf-8"))["phrases"]; y, sr = librosa.load(a.rec, sr=None, mono=True); os.makedirs(a.out, exist_ok=True)
+    top = librosa.stft(y[:sr * 60], n_fft=2048); f = librosa.fft_frequencies(sr=sr, n_fft=2048); S = (np.abs(top) ** 2).mean(1)
+    if sr >= 32000 and 10 * np.log10(S[(f > 9000) & (f < 14000)].mean() / S[(f > 1000) & (f < 4000)].mean() + 1e-20) < -60:
+        print("⚠ 錄音 8 kHz 以上幾乎沒有聲音（像藍牙耳機或通話模式錄的），換聲後會沙啞。建議換成手機內建錄音 App、不接藍牙耳機重錄，再花點數。")
+    if a.segs: segs = json.load(open(a.segs))
+    else:
+        iv = librosa.effects.split(y, top_db=35, frame_length=2048, hop_length=512) / sr
+        iv = [s for s in iv.tolist() if s[1] - s[0] > .08]; segs = [iv[0]]; gaps = sorted((b[0] - c[1] for c, b in zip(iv, iv[1:])), reverse=True)
+        cut = gaps[len(P) - 2] if 1 < len(P) <= len(gaps) + 1 else 0
+        for c, b in zip(iv, iv[1:]):
+            if b[0] - c[1] >= max(cut, .3): segs.append(b)
+            else: segs[-1] = [segs[-1][0], b[1]]
+    for i, (s, e) in enumerate(segs): print(f"{i + 1:3d}  {s:6.2f}-{e:6.2f}  {P[i]['t'] if i < len(P) else '（多出來的）'}")
+    if len(segs) != len(P): sys.exit(f"切出 {len(segs)} 段，但台詞有 {len(P)} 句。請聽錄音，把每句的時間寫成 segs.json，再用 --segs。")
+    o, pos, t = [np.zeros(int(GAP * sr), np.float32)], [], GAP
+    for q, (s, e) in zip(P, segs):
+        x = fade(y[int(max(0, s - .04) * sr):int((e + .06) * sr)], sr, .02); o += [x, o[0]]; pos.append({"id": q["id"], "start": round(t, 3), "end": round(t + len(x) / sr, 3)}); t += len(x) / sr + GAP
+    sf.write(os.path.join(a.out, "packed.wav"), np.concatenate(o), sr); json.dump(pos, open(os.path.join(a.out, "packed.json"), "w"))
+    print(f"wrote packed.wav，{t:.1f} 秒（換聲約 {t / 10:.0f} 點，以服務報價為準）。句子和時間對不對，請聽過再上傳。")
+else:
+    y, sr = librosa.load(a.wav, sr=None, mono=True); os.makedirs(a.voice_dir, exist_ok=True)
+    for q in json.load(open(a.pos)):
+        x = y[int(max(0, q["start"] - .06) * a.scale * sr):int((q["end"] + .06) * a.scale * sr)]
+        x = librosa.effects.trim(x, top_db=35)[0] if len(x) else x
+        if not len(x): sys.exit(f"第 {q['id']} 句是空的，換聲結果可能比原檔短")
+        sf.write(os.path.join(a.voice_dir, f"p{q['id']:02d}.wav"), fade(x, sr, .012), sr)
+    print("wrote", a.voice_dir)
 ````
 
 ## scripts/run.py
@@ -1285,4 +1656,98 @@ for n in range(N):
     cv2.imwrite(os.path.join(fd, f"{n:05d}.png"), cv2.resize(key(im)[Y0:Y1, X0:X1], (W, a.height), interpolation=cv2.INTER_AREA))
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", os.path.join(fd, "%05d.png"), "-c:v", "qtrle", "-pix_fmt", "argb", os.path.join(a.out, "overlay.mov")], check=True)
 print("overlay.mov", W, a.height)
+````
+
+## scripts/voice_clean.py
+
+````python
+#!/usr/bin/env python3
+"""清理換聲後的人聲（沙沙聲、低頻雜音）。用法: voice_clean.py 輸入.wav 輸出.wav [--mix 0.62] [--hiss 6]
+做三件事: ①順著音高把相鄰週期平均，壓掉母音裡的雜訊（子音不動）②切掉 115 Hz 以下 ③壓低母音裡 7.5 kHz 以上的沙聲（ㄙㄕㄘ保留）。
+數字變好不代表好聽：一定要做「前後對照」給人聽。--mix 越大越乾淨，但越容易有機器感；--hiss 是最多壓幾 dB。
+"""
+import argparse
+import numpy as np, parselmouth, soundfile as sf
+from scipy.interpolate import CubicSpline
+from scipy.ndimage import gaussian_filter1d
+from scipy.signal import butter, sosfiltfilt
+import common  # utf-8 console on Windows
+
+ap = argparse.ArgumentParser(); ap.add_argument("inp"); ap.add_argument("out"); ap.add_argument("--mix", type=float, default=.62); ap.add_argument("--hiss", type=float, default=6)
+a = ap.parse_args()
+
+
+def period_average(y, sr):
+    n = len(y); t = np.arange(n) / sr; p = parselmouth.Sound(y, sr).to_pitch(.005, 120, 600); q = p.selected_array["frequency"]; x = p.xs(); out = y.copy(); W = np.array([1, 2, 3, 2, 1.]) / 9; i = 0
+    while i < len(q):
+        if q[i] <= 0: i += 1; continue
+        j = i
+        while j + 1 < len(q) and q[j + 1] > 0 and abs(np.log(q[j + 1] / q[j])) < .18: j += 1
+        if j - i >= 8:
+            b, e = int(x[i] * sr), min(n, int(x[j] * sr)); f = np.convolve(np.pad(q[i:j + 1], 2, "edge"), np.ones(5) / 5, "valid")
+            ph = np.cumsum(np.interp(t[b:e], x[i:j + 1], f)) / sr; M = 320; g = np.arange(0, ph[-1], 1 / M); z = CubicSpline(ph, y[b:e])(g); acc = np.zeros_like(z); ww = np.zeros_like(z)
+            for d, w in zip(range(-2, 3), W):
+                l, h = max(0, -d * M), min(len(z), len(z) - d * M)
+                if h > l: acc[l:h] += w * z[l + d * M:h + d * M]; ww[l:h] += w
+            o = CubicSpline(g, acc / np.maximum(ww, 1e-6))(np.minimum(ph, g[-1])); F = min(int(.012 * sr), (e - b) // 3); k = np.ones(e - b); k[:F] = np.linspace(0, 1, F); k[-F:] = np.linspace(1, 0, F)
+            out[b:e] = y[b:e] * (1 - k) + o * k
+        i = j + 1
+    return y + sosfiltfilt(butter(3, 6000, "low", fs=sr, output="sos"), out - y)
+
+
+y, sr = sf.read(a.inp); y = y.mean(1) if y.ndim > 1 else y; r0 = np.sqrt((y ** 2).mean())
+if sr < 32000: raise SystemExit(f"取樣率只有 {sr} Hz，請用 44.1 或 48 kHz 的檔案")
+z = y + a.mix * (period_average(y, sr) - y); z = sosfiltfilt(butter(3, 115, "high", fs=sr, output="sos"), z)
+q = parselmouth.Sound(z, sr).to_pitch(.005, 120, 600); v = np.interp(np.arange(len(z)) / sr, q.xs(), gaussian_filter1d((q.selected_array["frequency"] > 0).astype(float), 1.5))
+hi = sosfiltfilt(butter(2, 7500, "high", fs=sr, output="sos"), z); lo = sosfiltfilt(butter(2, [200, 3000], "band", fs=sr, output="sos"), z); env = lambda s: np.sqrt(np.maximum(1e-12, gaussian_filter1d(s ** 2, .006 * sr)))
+z -= hi * np.clip((20 * np.log10(env(lo) / env(hi)) - 8) / 12, 0, 1) * v * (1 - 10 ** (-a.hiss / 20))
+z *= min(r0 / np.sqrt((z ** 2).mean()), .9 / abs(z).max()); sf.write(a.out, z, sr, subtype="PCM_24"); print("wrote", a.out)
+````
+
+## scripts/voice_match.py
+
+````python
+#!/usr/bin/env python3
+"""把換聲後的聲音，對齊同一角色「原版聲音」的音高、起伏和音色（V053 的「甲3」做法）。
+用法: voice_match.py 換聲後.wav 原版樣本.wav 輸出.wav [--shift 1.03] [--tempo 0.95]
+原版樣本: 同一角色已被接受的配音，10 秒以上、只有人聲。--shift 是聲道長短（>1 較年輕），--tempo 是時間比例（<1 較快）。
+用法上接 record_pack.py unpack --scale <tempo>。只調整音色，不會修掉雜訊；雜訊用 voice_clean.py。
+"""
+import argparse, os, tempfile
+import numpy as np, parselmouth
+from parselmouth.praat import call
+import common  # utf-8 console on Windows
+
+B = [100, 200, 300, 400, 600, 800, 1100, 1500, 2000, 2600, 3300, 4200, 5300, 6700, 8500, 10500, 13000]
+
+
+def analyse(s):
+    """有聲段的音高中位數、起伏（半音標準差）與各頻段能量（dB，以 300–5300 Hz 平均為 0）"""
+    s = s.resample(44100); p = s.to_pitch(.01, 100, 600); q = p.selected_array["frequency"]; x = p.xs(); a = s.values[0]; w = 2048; L = []
+    for t, v in zip(x, q):
+        i = int(t * 44100) - w // 2
+        if v > 0 and i > 0 and i + w < len(a): L.append(np.abs(np.fft.rfft(a[i:i + w] * np.hanning(w))) ** 2)
+    if len(L) < 50: raise SystemExit("聲音太短或太小聲，量不到音高")
+    L = np.array(L); e = L.sum(1); L = L[e > np.percentile(e, 20)]; S = (L / L.sum(1, keepdims=True)).mean(0); f = np.fft.rfftfreq(w, 1 / 44100)
+    b = np.array([10 * np.log10(S[(f >= l) & (f < h)].mean()) for l, h in zip(B, B[1:])]); v = q[q > 0]; m = np.median(v)
+    return {"f0": m, "sd": np.std(12 * np.log2(v / m)), "b": b - b[2:12].mean()}
+
+
+def eq(s, g, c):
+    y = s.values[0]; n = len(y); f = np.fft.rfftfreq(n * 2, 1 / s.sampling_frequency); G = np.interp(np.log(np.maximum(f, 20)), np.log(c), g)
+    return parselmouth.Sound(np.fft.irfft(np.fft.rfft(y, n * 2) * 10 ** (G / 20))[:n], s.sampling_frequency)
+
+
+ap = argparse.ArgumentParser(); ap.add_argument("vc"); ap.add_argument("ref"); ap.add_argument("out")
+ap.add_argument("--shift", type=float, default=1.03); ap.add_argument("--tempo", type=float, default=.95); a = ap.parse_args()
+load = lambda f: parselmouth.Sound(f).convert_to_mono()
+src, R = load(a.vc), analyse(load(a.ref)); x0 = analyse(src); c = np.sqrt(np.array(B[:-1]) * np.array(B[1:]))
+dist = lambda r: np.sqrt(((r["b"] - R["b"]) ** 2).mean())
+r = call(src, "Change gender", 100, 600, a.shift, float(R["f0"]), float(np.clip(R["sd"] / x0["sd"], .8, 1.6)), a.tempo); g = np.zeros(len(c)); x = d0 = None
+for k in range(4):
+    x = analyse(eq(r, g, c) if k else r); d0 = dist(x) if k == 0 else d0
+    g = np.clip(g - .8 * (x["b"] - R["b"]), -7, 6); g[0] = min(g[0], 0)  # 不加強 200 Hz 以下，免得帶進低頻雜音
+o = eq(r, g, c); o.scale_peak(.9); o.save(a.out, "WAV"); x = analyse(load(a.out))
+print(f"換聲後 {x0['f0']:.0f} Hz／起伏 {x0['sd']:.1f} → 輸出 {x['f0']:.0f} Hz／{x['sd']:.1f}；原版 {R['f0']:.0f} Hz／{R['sd']:.1f}。頻譜差 {d0:.1f} → {dist(x):.1f} dB")
+print(f"拆句時用 --scale {a.tempo}"); print("wrote", a.out)
 ````
