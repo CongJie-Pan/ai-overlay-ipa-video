@@ -10,6 +10,7 @@ tolerance = 0.5       # 成品檢查容許的誤差（±LUFS）
 height_A = 215        # 做法 A（Q 版、簡單卡通）角色高度 px（以 1280×720 為準）
 height_B = 300        # 做法 B（半身老師）角色高度 px
 height_D = 260        # 做法 D（全身卡通）角色高度 px
+height_E = 427        # 做法 E（大腿以上的老師）角色畫面高度 px
 right    = 10         # 角色離右邊 px
 bottom   = 6          # 角色離下邊 px
 

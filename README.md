@@ -125,7 +125,7 @@ git clone --depth 1 https://github.com/CongJie-Pan/ai-overlay-ipa-video <資料�
 | 9 | 寫試作紀錄 | 組員 |
 | 10 | 上傳到共用雲端自己名字的資料夾 | 組員 |
 
-### 四種角色做法
+### 五種角色做法
 
 - **做法 A：單張圖程式驅動**（適合 Q 版、簡單卡通）
   - 用一張綠幕角色圖，由程式依配音音量畫嘴巴開合、眨眼、輕微點頭。
@@ -152,7 +152,13 @@ git clone --depth 1 https://github.com/CongJie-Pan/ai-overlay-ipa-video <資料�
   - 在 Colab 用開源模型把一張角色圖變成綠幕動作片段，再由程式去背、照配音畫嘴。
   - 動作片段可以存起來重複用。V053 約花 4.5 Higgsfield 點＋9.8 Colab 單位。
 
-> **對嘴的目標：** 角色的嘴型要跟著新配音，字幕最後才上。寫實角色用 Sync Lipsync 3，簡單卡通角色用 Wan 2.7，做法 A、D 不用做。
+- **做法 E：角色聽著配音生成**（半寫實老師，例：V067 小梅老師）
+  - 在 Colab 用開源模型，把配音和角色圖一起交給模型，嘴型、表情、手勢一次生成，再去背疊到影片上。
+  - V067（約 90 秒）整支約花 2.6 Higgsfield 點＋4.4 Colab 單位，不含試做。
+
+**標記（各做法共用）：** `annotate.py` 在講到的部位畫圈、標名稱、箭頭和動力傳遞順序，免費，預設要做。
+
+> **對嘴的目標：** 角色的嘴型要跟著新配音，字幕最後才上。寫實角色用 Sync Lipsync 3，簡單卡通角色用 Wan 2.7，做法 A、D、E 不用做。
 
 ### 常用指令
 
@@ -229,6 +235,11 @@ IPA影片存檔 (組員製作)/
 | `scripts/paste_prop.py` | 做法 C：把原片教具畫面貼回，保留角色的手 |
 | `scripts/mascot_clips_h3.py` | 做法 D：在 Colab 生成角色動作片段 |
 | `scripts/mascot_overlay.py` | 做法 D：動作片段去背、照配音畫嘴 |
+| `scripts/teacher_clips_h3.py` | 做法 E：切段、在 Colab 依配音生成說話影片 |
+| `scripts/matte_clips.py` | 做法 E：AI 去背並接成一支透明影片 |
+| `scripts/retime_bg.py` | 配音較慢時，分段放慢背景 |
+| `scripts/compose_sides.py` | 合成，角色可以換邊站 |
+| `scripts/annotate.py` | 標記教具：圈選、名稱、箭頭、順序條 |
 | `scripts/make_bgm.py` | 合成背景音樂和音效並混音 |
 | `scripts/record_pack.py` | 真人錄音換聲前打包、換聲後拆句 |
 | `scripts/voice_match.py`、`scripts/voice_clean.py` | 換聲後對齊原版音色、清雜訊 |
@@ -252,7 +263,7 @@ IPA影片存檔 (組員製作)/
 
 ## 已知限制
 
-- 做法 A、B、C 在 V038、V008 上驗證過，做法 D 只做過 V053 一支；Windows 上的安裝腳本與 ChatGPT／Gemini 的引導效果尚待組員實測。
+- 做法 A、B、C 在 V038、V008 上驗證過，做法 D 只做過 V053 一支，做法 E 和標記只做過 V067 一支；Windows 上的安裝腳本與 ChatGPT／Gemini 的引導效果尚待組員實測。
 - 做法 A 的嘴型只跟音量開合，不分口型；只適用臉部簡單的卡通角色。
 - 做法 B 合併多句的片段，在句間停頓時嘴巴可能沒有完全閉上。
 - 字幕與角色位置以 1280×720、16:9 影片為準。
