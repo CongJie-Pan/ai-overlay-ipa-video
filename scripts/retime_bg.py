@@ -6,7 +6,7 @@ V067 平均放慢到 76%（各段 62%–86%），使用者說很好。單段低�
 import argparse, json, subprocess
 from common import need_ffmpeg, duration
 ap = argparse.ArgumentParser(); ap.add_argument("bg"); ap.add_argument("anchors"); ap.add_argument("out"); ap.add_argument("--dur", type=float, required=True); ap.add_argument("--fps", type=int, default=30)
-a = ap.parse_args(); need_ffmpeg(); K = sorted(json.load(open(a.anchors, encoding="utf-8"))); end = duration(a.bg)
+a = ap.parse_args(); need_ffmpeg(); K = sorted(json.load(open(a.anchors, encoding="utf-8-sig"))); end = duration(a.bg)
 if K[0][0] > 0: K.insert(0, [0, 0])
 K = [k for k in K if k[0] < end]; v = []
 for i, (s, t) in enumerate(K):

@@ -40,7 +40,7 @@ def male(t):
 
 def plan(a):
     import numpy as np, soundfile as sf
-    S = json.load(open(a.segments, encoding="utf-8")); y, sr = sf.read(a.voice); y = y.mean(1) if y.ndim > 1 else y
+    S = json.load(open(a.segments, encoding="utf-8-sig")); y, sr = sf.read(a.voice); y = y.mean(1) if y.ndim > 1 else y
     os.makedirs(a.out, exist_ok=True); n0, jobs = 0, []; total = len(y) / sr
     loud = lambda f: float(np.sqrt((y[max(0, int((f / FPS - .06) * sr)):int((f / FPS + .06) * sr)] ** 2).mean())) if f / FPS < total else 0.
     for i, s in enumerate(S["segments"]):
@@ -137,7 +137,7 @@ def jump(Q, n):
 
 def run(a):
     import cv2
-    J = json.load(open(a.jobs, encoding="utf-8")); d = os.path.dirname(os.path.abspath(a.jobs)); inp = C + "/input/"; os.makedirs("/content/out", exist_ok=True)
+    J = json.load(open(a.jobs, encoding="utf-8-sig")); d = os.path.dirname(os.path.abspath(a.jobs)); inp = C + "/input/"; os.makedirs("/content/out", exist_ok=True)
     for f in glob.glob(d + "/*.png") + glob.glob(d + "/*.wav"): shutil.copy(f, inp)
     start_comfy()
     for j in J:

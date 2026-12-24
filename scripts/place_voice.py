@@ -17,7 +17,7 @@ ap.add_argument("--dur", type=float, required=True); ap.add_argument("--gap", ty
 ap.add_argument("--lufs", type=float, default=-16.0)
 a = ap.parse_args(); need_ffmpeg(); os.makedirs(a.out, exist_ok=True); SR = 48000
 meter = pyln.Meter(SR); warnings.filterwarnings("ignore", message="Possible clipped")
-S = json.load(open(a.script, encoding="utf-8")); S.sort(key=lambda s: s["start"])
+S = json.load(open(a.script, encoding="utf-8-sig")); S.sort(key=lambda s: s["start"])
 track = np.zeros(int(a.dur * SR), np.float32); placed = []; missing = []
 tmp = tempfile.mkdtemp(prefix="pv_")
 for i, s in enumerate(S):

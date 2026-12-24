@@ -97,7 +97,7 @@ def track(fr):
         T.append(dict(hf=hf,lab0=lab if hf else None,bw=bw if bw.any() else None,ey=ey,mid=mid,ang=ang,d=math.hypot(B[6]-A[6],B[7]-A[7]),m=(alt[0] if alt else None) if mo is None else (mo[6],mo[7]),lab=(alt[1] if alt else None) if mo is None else fill((lab==mo[0]).astype(np.uint8)*255)))
     return T
 if __name__=="__main__":
-    root=os.path.dirname(os.path.abspath(a.plan));plan=[x for x in json.load(open(a.plan,encoding="utf-8")) if x[1]>a.t0 and x[0]<a.dur]
+    root=os.path.dirname(os.path.abspath(a.plan));plan=[x for x in json.load(open(a.plan,encoding="utf-8-sig")) if x[1]>a.t0 and x[0]<a.dur]
     if not plan:raise SystemExit("plan.json 在這段時間沒有任何片段")
     for x in plan:x[2]=os.path.join(root,x[2])
     caps={p[2]:Cap(p[2]) for p in plan};tr={k:track(v.f) for k,v in caps.items()}
