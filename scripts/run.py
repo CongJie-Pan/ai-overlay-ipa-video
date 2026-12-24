@@ -53,7 +53,7 @@ def status():
     """Print a checklist of the project and the single next step. Returns the next step id."""
     out = Path(P(C.get("out_dir", "out")))
     script, vdir = P(C.get("script", "script.json")), P(C.get("voice_dir", "voice"))
-    S = json.load(open(script, encoding="utf-8")) if exists(script) else []
+    S = json.load(open(script, encoding="utf-8-sig")) if exists(script) else []
     empty = [s["id"] for s in S if not (s.get("new") or "").strip()]
     missing = [s["id"] for s in S if not glob.glob(os.path.join(vdir, f's{s["id"]:02d}.*'))]
     final = P(C.get("output", str(out / "final.mp4")))
@@ -61,7 +61,7 @@ def status():
         char_src_ok, char_src = exists(P(ch.get("base"))), f'綠幕角色圖 {ch.get("base", "（未設定 character.base）")}'
     elif method == "B":
         g = P(ch.get("groups"))
-        clips = [] if not exists(g) else [str((Path(g).parent / x["clip"]).resolve()) for x in json.load(open(g, encoding="utf-8"))]
+        clips = [] if not exists(g) else [str((Path(g).parent / x["clip"]).resolve()) for x in json.load(open(g, encoding="utf-8-sig"))]
         char_src_ok = exists(g) and clips and all(map(exists, clips))
         char_src = f'groups.json 與所有說話片段（{len(clips)} 支）'
     else:
@@ -132,7 +132,7 @@ if not os.path.exists(script):
     if not C.get("video"): sys.exit("沒有 script.json，也沒有設定 video（含原旁白的原片）可以轉錄。")
     run("transcribe.py", P(C["video"]), script)
     sys.exit(f"\n已產生 {script}。請對照原片修正 orig、填好 new（改寫後的台詞），確認後再執行一次。")
-S = json.load(open(script, encoding="utf-8"))
+S = json.load(open(script, encoding="utf-8-sig"))
 empty = [s["id"] for s in S if not (s.get("new") or "").strip()]
 if empty: sys.exit(f"script.json 這些句子還沒填 new：{empty}。填好再執行。")
 missing = [s["id"] for s in S if not glob.glob(os.path.join(voice_dir, f's{s["id"]:02d}.*'))]
@@ -148,7 +148,7 @@ if "character" in steps:
     if method == "A":
         run("puppet.py", P(ch["base"]), voice, out, "--dur", dur, "--height", ch["height"])
     elif method == "B":
-        groups = json.load(open(P(ch["groups"]), encoding="utf-8"))
+        groups = json.load(open(P(ch["groups"]), encoding="utf-8-sig"))
         gdir = Path(P(ch["groups"])).parent
         for g in groups: g["clip"] = str((gdir / g["clip"]).resolve())
         gfile = out / "groups_resolved.json"; json.dump(groups, open(gfile, "w", encoding="utf-8"), ensure_ascii=False)

@@ -118,7 +118,7 @@ maxchars = 13
 | 小Q 聲音「甲3」 | 台灣人念再換成 Skye，並對齊原版音色 | 製作端 |
 | V067 小梅老師・依配音生成（定稿） | 正面看鏡頭，嘴型、表情、手勢自然 | 製作端 |
 | V067 小梅老師・聲音「D」平靜慢速版 | 年輕、平穩，不激動 | 製作端 |
-| V007 鮑爾教授・整支（定稿） | 有自我介紹，手勢逐句配合台詞，踏板和後輪有圈出來 | 製作端 |
+| V007 鮑爾教授・整支（第一次定稿） | 有自我介紹，手勢逐句配合台詞，踏板和後輪有圈出來；腳踏車的部分後來被退回，見下表 | 製作端 |
 | 鮑爾教授的聲音 Callum | 專業、穩，「主角」念ㄐㄧㄠˇ，聽起來是台灣口音 | 製作端 |
 | V067 加標記版 | 講到的部位有圈出來、標名稱，學生知道在哪裡 | 製作端 |
 | V038 Q 版機器人 | 口語、有語助詞，投入和可信度最高 | 學生 |
@@ -146,6 +146,7 @@ maxchars = 13
 | V067 配音・整段一次念 | 太激動、太快，音質不好 | 製作端 |
 | V067 第一版沒有標記 | 講到前後輪沒有圈出來，學生不知道是哪裡 | 製作端 |
 | V007・開源模型配音整支 | 「糟透了」，改用 MiniMax | 製作端 |
+| V007 整支（第一次定稿後） | 腳踏車有破圖（輻條、反光片、腳架缺一塊），後輪沒人碰卻自己轉起來 | 製作端 |
 | V007 樣片 1 | 手勢太少，也沒有自我介紹 | 製作端 |
 | V007・擦車的橋段 | 不要，之後的影片也不要 | 製作端 |
 | V007 角色初稿 | 身材太壯，要一般一點 | 製作端 |
@@ -273,6 +274,20 @@ method = ""
 who = "另一個 AI"
 ask = "台詞是老師在對學生說話，每 2–3 句有提問或請學生做事，而不是旁白在解說嗎？"
 why = "V038 訪談：只照念旁白的版本被說「她就是陳述，不像教學」。"
+
+[[q]]
+id = "cause"
+method = "CF"
+who = "另一個 AI"
+ask = "教具每次動起來，都看得到是誰、用什麼動作讓它動的嗎？"
+why = "V007 清掉真人的手之後，後輪變成自己轉起來。"
+
+[[q]]
+id = "prop_whole"
+method = "CF"
+who = "另一個 AI"
+ask = "和原片並排看，教具的零件都完整，沒有缺角、破洞或少掉嗎？"
+why = "V007 第一次定稿的輻條、反光片和腳架缺了一塊，使用者說「破圖」。"
 
 [[q]]
 id = "content"
@@ -591,7 +606,7 @@ if __name__ == "__main__":
         sheet(T, a.grid[1])
     elif not a.notes or not (a.preview or a.out): ap.error("要有 notes.json，加上 --preview 或輸出檔名")
     else:
-        C = json.load(open(a.notes, encoding="utf-8")); N = Notes(a.video, C, W, H, fps, (a.font, 0) if a.font else default_fontfile())
+        C = json.load(open(a.notes, encoding="utf-8-sig")); N = Notes(a.video, C, W, H, fps, (a.font, 0) if a.font else default_fontfile())
         if a.preview:
             T = sorted({round((n["t"][0] + n["t"][1]) / 2, 2) for n in C["notes"]}) if not a.at else [float(x) for x in a.at.split(",")]
             sheet([stamp(N.draw(frame(t), t), t) for t in T], a.preview)
@@ -722,7 +737,7 @@ if a.video:
 # 4 台詞：空白、大陸用字
 lines = []
 if a.text:
-    T = json.load(open(a.text, encoding="utf-8"))
+    T = json.load(open(a.text, encoding="utf-8-sig"))
     if isinstance(T, dict) or (T and "t" in T[0]):  # phrases.json（含沒有 groups 的舊格式）
         T = T["phrases"] if isinstance(T, dict) else T
         lines, pre = [(p["id"], p.get("sub") or p.get("t") or "") for p in T], "p"
@@ -750,7 +765,7 @@ else:
     rows += [(None, "台灣用字用語（OpenCC）", "沒有給 --text"), (None, "每段配音都在而且有聲音", "沒有給 --text")]
 # 6 配音排程
 if a.video and a.placed:
-    PL = sorted(json.load(open(a.placed, encoding="utf-8")), key=lambda p: p["vstart"])
+    PL = sorted(json.load(open(a.placed, encoding="utf-8-sig")), key=lambda p: p["vstart"])
     bad = [f'{p["id"]} 和 {q["id"]} 重疊' for p, q in zip(PL, PL[1:]) if q["vstart"] < p["vend"] - 0.02]
     bad += [f'{p["id"]} 超過片尾' for p in PL if p["vend"] > dur + 0.05]
     rows.append((not bad, "配音沒有重疊或超過片尾", "；".join(bad) or f"{len(PL)} 段"))
@@ -964,7 +979,7 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument("src"); ap.add_argument("shots", nargs="?"); ap.add_argument("out", nargs="?"); ap.add_argument("--cuts", action="store_true"); ap.add_argument("--preview"); ap.add_argument("--crf", default="14"); a = ap.parse_args(); need_ffmpeg()
     if a.cuts: return cuts(a.src)
     if not a.shots or not (a.out or a.preview): ap.error("要有 shots.json 和輸出檔（或 --preview）")
-    W, H, fps, N = probe(a.src); S = json.load(open(a.shots, encoding="utf-8"))["shots"]; b = 0
+    W, H, fps, N = probe(a.src); S = json.load(open(a.shots, encoding="utf-8-sig"))["shots"]; b = 0
     for i, s in enumerate(S):
         s["a"] = b
         if s["to"] <= b: raise SystemExit(f"第 {i + 1} 個鏡頭的 to 要大於 {b}")
@@ -1068,7 +1083,7 @@ ap = argparse.ArgumentParser(); ap.add_argument("phrases"); ap.add_argument("voi
 ap.add_argument("--dur", type=float, required=True); ap.add_argument("--lufs", type=float, default=-16)
 ap.add_argument("--gap", type=float, default=0.12)
 a = ap.parse_args(); need_ffmpeg(); SR = 48000; tmp = tempfile.mkdtemp(); os.makedirs(a.out, exist_ok=True)
-C = json.load(open(a.phrases, encoding="utf-8")); P = {p["id"]: p for p in C["phrases"]}
+C = json.load(open(a.phrases, encoding="utf-8-sig")); P = {p["id"]: p for p in C["phrases"]}
 
 def load(i):
     f = (sorted(glob.glob(os.path.join(a.voice_dir, f"p{i:02d}.*"))) or [None])[0]
@@ -1217,7 +1232,7 @@ fx=np.zeros(N)
 def pop(f=520,d=.11):t=np.arange(int(d*SR))/SR;return np.sin(2*np.pi*(f*t+f*2.2*t*t))*np.exp(-t*32)*np.minimum(1,t/.003)
 def slide(f0,f1,d):t=np.linspace(0,1,int(d*SR));f=f0*(f1/f0)**t;return np.sin(2*np.pi*np.cumsum(f)/SR)*np.sin(np.pi*t)**.8
 KIND={"pop":lambda:pop(),"up":lambda:slide(420,760,.22),"down":lambda:slide(560,330,.4),"ding":lambda:mallet(88)}
-E=[(t,KIND[k](),g) for t,k,g in (json.load(open(a.sfx,encoding="utf-8")) if a.sfx else [])]
+E=[(t,KIND[k](),g) for t,k,g in (json.load(open(a.sfx,encoding="utf-8-sig")) if a.sfx else [])]
 for t,x,g in E:put(fx,x,t,g)
 fx=fx+.12*fftconvolve(fx,ir)[:N]
 # 音量：音樂比人聲低，說話時再往下壓
@@ -1253,7 +1268,7 @@ ap.add_argument("--size", type=int, default=60); ap.add_argument("--marginv", ty
 ap.add_argument("--marginr", type=int, default=120); ap.add_argument("--maxchars", type=int, default=13)
 ap.add_argument("--font", default=default_font())
 a = ap.parse_args()
-P = json.load(open(a.placed, encoding="utf-8"))
+P = json.load(open(a.placed, encoding="utf-8-sig"))
 def parts_of(t, lim):
     parts = [t]
     while max(len(p) for p in parts) > lim:
@@ -1496,7 +1511,7 @@ def track(fr):
         T.append(dict(hf=hf,lab0=lab if hf else None,bw=bw if bw.any() else None,ey=ey,mid=mid,ang=ang,d=math.hypot(B[6]-A[6],B[7]-A[7]),m=(alt[0] if alt else None) if mo is None else (mo[6],mo[7]),lab=(alt[1] if alt else None) if mo is None else fill((lab==mo[0]).astype(np.uint8)*255)))
     return T
 if __name__=="__main__":
-    root=os.path.dirname(os.path.abspath(a.plan));plan=[x for x in json.load(open(a.plan,encoding="utf-8")) if x[1]>a.t0 and x[0]<a.dur]
+    root=os.path.dirname(os.path.abspath(a.plan));plan=[x for x in json.load(open(a.plan,encoding="utf-8-sig")) if x[1]>a.t0 and x[0]<a.dur]
     if not plan:raise SystemExit("plan.json 在這段時間沒有任何片段")
     for x in plan:x[2]=os.path.join(root,x[2])
     caps={p[2]:Cap(p[2]) for p in plan};tr={k:track(v.f) for k,v in caps.items()}
@@ -1748,7 +1763,7 @@ ap.add_argument("--dur", type=float, required=True); ap.add_argument("--gap", ty
 ap.add_argument("--lufs", type=float, default=-16.0)
 a = ap.parse_args(); need_ffmpeg(); os.makedirs(a.out, exist_ok=True); SR = 48000
 meter = pyln.Meter(SR); warnings.filterwarnings("ignore", message="Possible clipped")
-S = json.load(open(a.script, encoding="utf-8")); S.sort(key=lambda s: s["start"])
+S = json.load(open(a.script, encoding="utf-8-sig")); S.sort(key=lambda s: s["start"])
 track = np.zeros(int(a.dur * SR), np.float32); placed = []; missing = []
 tmp = tempfile.mkdtemp(prefix="pv_")
 for i, s in enumerate(S):
@@ -1783,6 +1798,115 @@ y2, _ = sf.read(fin)
 json.dump(placed, open(os.path.join(a.out, "placed.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print(f"loudness {meter.integrated_loudness(y2):.1f} LUFS, peak {20*np.log10(np.abs(y2).max()+1e-9):.1f} dBFS")
 if missing: print("缺少這些句子的配音檔:", ", ".join(f"s{m:02d}" for m in missing))
+````
+
+## scripts/prop_layer.py
+
+````python
+#!/usr/bin/env python3
+"""做法 F：做「去背的教具」。教具的像素全部來自原片，這支只決定哪裡要留。
+  取乾淨畫面: prop_layer.py --median 原片.mp4 10 60 教具原圖.png     把第 10–60 格取中位數。選整台教具都不動、手擋得最少的一段；真人還在圖裡，不能當背景
+  放大看座標: prop_layer.py --grid 教具原圖.png 1080 540 1420 820 格線.png   左上、右下兩個角；格線每 50 像素一條
+  做去背圖:   prop_layer.py 教具原圖.png parts.json 教具.png --check 檢查.jpg   檢查圖左紅底、右深色底，要放大看
+
+parts.json（座標都用原片像素，沿著零件邊緣內側點；沒列到的地方都是透明；下面的數字只是示意，要自己量）：
+{"poly": [[[1155, 729], [1240, 765], [1395, 850], [1145, 790]]],           實心零件：車架、桿子
+ "line": [{"pts": [[1145, 616], [1407, 690]], "width": 11}],               細長零件：鏈條、鋼線
+ "ring": [{"center": [1484, 917], "axes": [325, 325], "inner": [246, 256], "angle": 0}],   輪胎加輪圈；inner 省略就是實心圓
+ "hole": [[[941, 650], [1003, 640], [1002, 688]]],                         挖空：零件上看得到背景的洞
+ "white_key": [{"area": [[1300, 700], [1740, 700], [1740, 1080], [1300, 1080]], "below": 228}]}   背景是純白的區域：比 below 暗的都算教具，輻條、細線用這個；範圍裡不能有真人"""
+import argparse, json, os, subprocess
+import cv2, numpy as np
+from common import need_ffmpeg
+
+
+def read(p):
+    f = cv2.imdecode(np.fromfile(p, np.uint8), cv2.IMREAD_COLOR) if os.path.isfile(p) and os.path.getsize(p) else None
+    if f is None: raise SystemExit(f"讀不到圖片：{p}")
+    return f
+
+
+def write(p, f):
+    os.makedirs(os.path.dirname(p) or ".", exist_ok=True)
+    if not p.lower().endswith((".png", ".jpg", ".jpeg")): raise SystemExit(f"輸出要是 png 或 jpg：{p}")
+    cv2.imencode("." + p.rsplit(".", 1)[-1], f)[1].tofile(p)
+
+
+KEYS = {"line": {"pts", "width"}, "ring": {"center", "axes", "inner", "angle"}, "white_key": {"area", "below"}}; NEED = {"line": {"pts", "width"}, "ring": {"center", "axes"}, "white_key": {"area"}}
+def load(p):
+    """讀 parts.json 並檢查格式，寫錯就用一行中文說清楚。"""
+    if not os.path.isfile(p): raise SystemExit(f"找不到檔案：{p}")
+    try: P = json.load(open(p, encoding="utf-8-sig"))      # utf-8-sig：Windows 存的檔案開頭可能有 BOM
+    except ValueError as e: raise SystemExit(f"{p} 格式有錯（常見是多一個或少一個逗號、括號）：{e}")
+    if not isinstance(P, dict): raise SystemExit("parts.json 最外層要是大括號 { }")
+    if bad := set(P) - {"poly", "line", "ring", "hole", "white_key"}: raise SystemExit(f"parts.json 有不認得的欄位：{'、'.join(sorted(bad))}")
+    pts = lambda q: isinstance(q, list) and len(q) > 1 and all(isinstance(v, list) and len(v) == 2 and all(isinstance(t, (int, float)) for t in v) for v in q)
+    for k, L in P.items():
+        for i, q in enumerate(L if isinstance(L, list) else [None], 1):
+            at = f"parts.json 的 {k} 第 {i} 個"
+            if k in KEYS:
+                if not isinstance(q, dict): raise SystemExit(f"{at}要寫成大括號 {{ }}")
+                if bad := set(q) - KEYS[k]: raise SystemExit(f"{at}有不認得的欄位：{'、'.join(sorted(bad))}")
+                if miss := NEED[k] - set(q): raise SystemExit(f"{at}少了欄位：{'、'.join(sorted(miss))}")
+            if k != "ring" and not pts(q if k in ("poly", "hole") else q["pts" if k == "line" else "area"]): raise SystemExit(f"{at}座標格式不對，要像 [[10, 20], [30, 40], [50, 60]]；poly 和 hole 外面還要再包一層括號")
+    return P
+
+
+def median(src, a, b, out):
+    if not (a.isdigit() and b.isdigit()): raise SystemExit("開始和結束要填格數（整數，從 0 開始），不是秒數")
+    if not os.path.isfile(src): raise SystemExit(f"找不到影片：{src}")
+    a, b = int(a), int(b); need_ffmpeg()
+    if b < a: raise SystemExit("結束的格數要大於開始的格數")
+    v = json.loads(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "json", src], capture_output=True, text=True, check=True).stdout)["streams"][0]
+    w, h, step = v["width"], v["height"], max(1, (b - a + 1) // 25 + ((b - a + 1) % 25 > 0))      # 最多取 25 格，避免記憶體不夠
+    r = subprocess.run(["ffmpeg", "-v", "error", "-i", src, "-vf", f"select=between(n\\,{a}\\,{b})*not(mod(n-{a}\\,{step}))", "-fps_mode", "passthrough", "-frames:v", str((b - a) // step + 1), "-f", "rawvideo", "-pix_fmt", "bgr24", "-"], capture_output=True, check=True).stdout
+    F = np.frombuffer(r, np.uint8).reshape(-1, h, w, 3)
+    if not len(F): raise SystemExit("這個範圍沒有畫面，格數從 0 開始算")
+    if len(F) < (b - a) // step + 1: print("注意：結束的格數超過片尾，只用到最後一格")
+    write(out, np.concatenate([np.median(F[:, y:y + 90], 0) for y in range(0, h, 90)]).astype(np.uint8)); print(f"wrote {out}（{len(F)} 格的中位數）。先打開看細的零件還在不在，再描邊")
+
+
+def grid(src, x0, y0, x1, y1, out):
+    x0, y0, x1, y1 = map(int, (x0, y0, x1, y1)); p = read(src); H, W = p.shape[:2]
+    if not (0 <= x0 < x1 <= W and 0 <= y0 < y1 <= H): raise SystemExit(f"座標要先左上、再右下，而且在畫面裡（{W}×{H}）")
+    p = p[y0:y1, x0:x1]; k = max(2, min(5, 1500 // max(p.shape[:2])))
+    p = cv2.resize(cv2.convertScaleAbs(p, alpha=1.4, beta=15), None, fx=k, fy=k, interpolation=cv2.INTER_NEAREST)      # 調亮，深色零件的邊才看得清楚
+    for x in range(-(-x0 // 50) * 50, x1, 50): cv2.line(p, ((x - x0) * k, 0), ((x - x0) * k, p.shape[0]), (0, 200, 0), 1); cv2.putText(p, str(x), ((x - x0) * k + 3, 14), 0, .5, (0, 0, 255), 1)
+    for y in range(-(-y0 // 50) * 50, y1, 50): cv2.line(p, (0, (y - y0) * k), (p.shape[1], (y - y0) * k), (0, 200, 0), 1); cv2.putText(p, str(y), (3, (y - y0) * k - 3), 0, .5, (0, 0, 255), 1)
+    write(out, p); print(f"wrote {out}（放大 {k} 倍）")
+
+
+def mask(f, P):
+    H, W = f.shape[:2]; new = lambda: np.zeros((H, W), np.uint8); fix = lambda q: [np.round(np.array(q, float) * 16).astype(np.int32)]; a = new()
+    poly = lambda q: cv2.fillPoly(new(), fix(q), 255, cv2.LINE_AA, 4)
+    for q in P.get("poly", []): a = np.maximum(a, poly(q))
+    for q in P.get("line", []): a = np.maximum(a, cv2.polylines(new(), fix(q["pts"]), False, 255, int(q["width"]), cv2.LINE_AA, 4))
+    for q in P.get("ring", []):
+        el = lambda r: cv2.ellipse(new(), tuple(round(v * 16) for v in q["center"]), tuple(round(v * 16) for v in r), q.get("angle", 0), 0, 360, 255, -1, cv2.LINE_AA, 4)
+        m = el(q["axes"]); a = np.maximum(a, np.minimum(m, 255 - el(q["inner"])) if "inner" in q else m)
+    for q in P.get("hole", []): a = np.minimum(a, 255 - poly(q))
+    for q in P.get("white_key", []):
+        k = np.clip((q.get("below", 228) - f.min(-1).astype(np.int16)) * 7, 0, 255).astype(np.uint8); a = np.maximum(a, np.where(poly(q["area"]) > 0, k, 0).astype(np.uint8))
+    return cv2.GaussianBlur(a, (3, 3), 0)
+
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument("img", nargs="?"); ap.add_argument("parts", nargs="?"); ap.add_argument("out", nargs="?"); ap.add_argument("--check")
+    ap.add_argument("--median", nargs=4, metavar=("影片", "開始格", "結束格", "輸出")); ap.add_argument("--grid", nargs=6, metavar=("圖", "x0", "y0", "x1", "y1", "輸出")); a = ap.parse_args()
+    if a.median: return median(*a.median)
+    if a.grid: return grid(*a.grid)
+    if not a.out: ap.error("要有 教具原圖.png、parts.json 和輸出檔")
+    if not a.out.lower().endswith(".png"): raise SystemExit("去背的教具要存成 .png，jpg 沒有透明度")
+    f = read(a.img); m = mask(f, load(a.parts))
+    if not m.any(): raise SystemExit("沒有任何教具被留下來，檢查 parts.json 的座標")
+    write(a.out, np.dstack([f, m])); print("wrote", a.out)
+    if a.check:
+        A = m[..., None] / 255; y, x = np.where(m > 0)
+        s = np.s_[max(0, y.min() - 20):y.max() + 20, max(0, x.min() - 20):x.max() + 20]
+        write(a.check, np.hstack([(np.array(c) * (1 - A) + f * A).astype(np.uint8)[s] for c in ((60, 60, 230), (44, 40, 40))])); print("wrote", a.check)
+
+
+if __name__ == "__main__": main()
 ````
 
 ## scripts/puppet.py
@@ -1870,7 +1994,7 @@ def fade(x, sr, sec):
 
 
 if a.cmd == "pack":
-    P = json.load(open(a.phrases, encoding="utf-8"))["phrases"]; y, sr = librosa.load(a.rec, sr=None, mono=True); os.makedirs(a.out, exist_ok=True)
+    P = json.load(open(a.phrases, encoding="utf-8-sig"))["phrases"]; y, sr = librosa.load(a.rec, sr=None, mono=True); os.makedirs(a.out, exist_ok=True)
     top = librosa.stft(y[:sr * 60], n_fft=2048); f = librosa.fft_frequencies(sr=sr, n_fft=2048); S = (np.abs(top) ** 2).mean(1)
     if sr >= 32000 and 10 * np.log10(S[(f > 9000) & (f < 14000)].mean() / S[(f > 1000) & (f < 4000)].mean() + 1e-20) < -60:
         print("⚠ 錄音 8 kHz 以上幾乎沒有聲音（像藍牙耳機或通話模式錄的），換聲後會沙啞。建議換成手機內建錄音 App、不接藍牙耳機重錄，再花點數。")
@@ -1910,7 +2034,7 @@ V067 平均放慢到 76%（各段 62%–86%），使用者說很好。單段低�
 import argparse, json, subprocess
 from common import need_ffmpeg, duration
 ap = argparse.ArgumentParser(); ap.add_argument("bg"); ap.add_argument("anchors"); ap.add_argument("out"); ap.add_argument("--dur", type=float, required=True); ap.add_argument("--fps", type=int, default=30)
-a = ap.parse_args(); need_ffmpeg(); K = sorted(json.load(open(a.anchors, encoding="utf-8"))); end = duration(a.bg)
+a = ap.parse_args(); need_ffmpeg(); K = sorted(json.load(open(a.anchors, encoding="utf-8-sig"))); end = duration(a.bg)
 if K[0][0] > 0: K.insert(0, [0, 0])
 K = [k for k in K if k[0] < end]; v = []
 for i, (s, t) in enumerate(K):
@@ -1984,7 +2108,7 @@ def status():
     """Print a checklist of the project and the single next step. Returns the next step id."""
     out = Path(P(C.get("out_dir", "out")))
     script, vdir = P(C.get("script", "script.json")), P(C.get("voice_dir", "voice"))
-    S = json.load(open(script, encoding="utf-8")) if exists(script) else []
+    S = json.load(open(script, encoding="utf-8-sig")) if exists(script) else []
     empty = [s["id"] for s in S if not (s.get("new") or "").strip()]
     missing = [s["id"] for s in S if not glob.glob(os.path.join(vdir, f's{s["id"]:02d}.*'))]
     final = P(C.get("output", str(out / "final.mp4")))
@@ -1992,7 +2116,7 @@ def status():
         char_src_ok, char_src = exists(P(ch.get("base"))), f'綠幕角色圖 {ch.get("base", "（未設定 character.base）")}'
     elif method == "B":
         g = P(ch.get("groups"))
-        clips = [] if not exists(g) else [str((Path(g).parent / x["clip"]).resolve()) for x in json.load(open(g, encoding="utf-8"))]
+        clips = [] if not exists(g) else [str((Path(g).parent / x["clip"]).resolve()) for x in json.load(open(g, encoding="utf-8-sig"))]
         char_src_ok = exists(g) and clips and all(map(exists, clips))
         char_src = f'groups.json 與所有說話片段（{len(clips)} 支）'
     else:
@@ -2063,7 +2187,7 @@ if not os.path.exists(script):
     if not C.get("video"): sys.exit("沒有 script.json，也沒有設定 video（含原旁白的原片）可以轉錄。")
     run("transcribe.py", P(C["video"]), script)
     sys.exit(f"\n已產生 {script}。請對照原片修正 orig、填好 new（改寫後的台詞），確認後再執行一次。")
-S = json.load(open(script, encoding="utf-8"))
+S = json.load(open(script, encoding="utf-8-sig"))
 empty = [s["id"] for s in S if not (s.get("new") or "").strip()]
 if empty: sys.exit(f"script.json 這些句子還沒填 new：{empty}。填好再執行。")
 missing = [s["id"] for s in S if not glob.glob(os.path.join(voice_dir, f's{s["id"]:02d}.*'))]
@@ -2079,7 +2203,7 @@ if "character" in steps:
     if method == "A":
         run("puppet.py", P(ch["base"]), voice, out, "--dur", dur, "--height", ch["height"])
     elif method == "B":
-        groups = json.load(open(P(ch["groups"]), encoding="utf-8"))
+        groups = json.load(open(P(ch["groups"]), encoding="utf-8-sig"))
         gdir = Path(P(ch["groups"])).parent
         for g in groups: g["clip"] = str((gdir / g["clip"]).resolve())
         gfile = out / "groups_resolved.json"; json.dump(groups, open(gfile, "w", encoding="utf-8"), ensure_ascii=False)
@@ -2146,7 +2270,7 @@ def male(t):
 
 def plan(a):
     import numpy as np, soundfile as sf
-    S = json.load(open(a.segments, encoding="utf-8")); y, sr = sf.read(a.voice); y = y.mean(1) if y.ndim > 1 else y
+    S = json.load(open(a.segments, encoding="utf-8-sig")); y, sr = sf.read(a.voice); y = y.mean(1) if y.ndim > 1 else y
     os.makedirs(a.out, exist_ok=True); n0, jobs = 0, []; total = len(y) / sr
     loud = lambda f: float(np.sqrt((y[max(0, int((f / FPS - .06) * sr)):int((f / FPS + .06) * sr)] ** 2).mean())) if f / FPS < total else 0.
     for i, s in enumerate(S["segments"]):
@@ -2243,7 +2367,7 @@ def jump(Q, n):
 
 def run(a):
     import cv2
-    J = json.load(open(a.jobs, encoding="utf-8")); d = os.path.dirname(os.path.abspath(a.jobs)); inp = C + "/input/"; os.makedirs("/content/out", exist_ok=True)
+    J = json.load(open(a.jobs, encoding="utf-8-sig")); d = os.path.dirname(os.path.abspath(a.jobs)); inp = C + "/input/"; os.makedirs("/content/out", exist_ok=True)
     for f in glob.glob(d + "/*.png") + glob.glob(d + "/*.wav"): shutil.copy(f, inp)
     start_comfy()
     for j in J:
@@ -2322,8 +2446,8 @@ ap.add_argument("--dur", type=float, required=True); ap.add_argument("--height",
 ap.add_argument("--crop", default="330,950,30,720")
 a = ap.parse_args(); os.makedirs(a.out, exist_ok=True); FPS, FSR, HOP = 24, 16000, 160
 X0, X1, Y0, Y1 = map(int, a.crop.split(","))
-P = {s["id"]: s for s in json.load(open(a.placed, encoding="utf-8"))}
-G = json.load(open(a.groups, encoding="utf-8"))
+P = {s["id"]: s for s in json.load(open(a.placed, encoding="utf-8-sig"))}
+G = json.load(open(a.groups, encoding="utf-8-sig"))
 load = lambda p: np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-f", "f32le", "-ac", "1", "-ar", str(FSR), "-"], capture_output=True).stdout, np.float32).copy()
 def feats(y):
     m = librosa.feature.mfcc(y=y, sr=FSR, n_mfcc=13, hop_length=HOP, n_fft=512)

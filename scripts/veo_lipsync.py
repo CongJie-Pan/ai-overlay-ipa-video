@@ -15,8 +15,8 @@ ap.add_argument("--dur", type=float, required=True); ap.add_argument("--height",
 ap.add_argument("--crop", default="330,950,30,720")
 a = ap.parse_args(); os.makedirs(a.out, exist_ok=True); FPS, FSR, HOP = 24, 16000, 160
 X0, X1, Y0, Y1 = map(int, a.crop.split(","))
-P = {s["id"]: s for s in json.load(open(a.placed, encoding="utf-8"))}
-G = json.load(open(a.groups, encoding="utf-8"))
+P = {s["id"]: s for s in json.load(open(a.placed, encoding="utf-8-sig"))}
+G = json.load(open(a.groups, encoding="utf-8-sig"))
 load = lambda p: np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-f", "f32le", "-ac", "1", "-ar", str(FSR), "-"], capture_output=True).stdout, np.float32).copy()
 def feats(y):
     m = librosa.feature.mfcc(y=y, sr=FSR, n_mfcc=13, hop_length=HOP, n_fft=512)

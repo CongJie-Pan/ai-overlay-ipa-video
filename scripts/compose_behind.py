@@ -67,7 +67,7 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument("src"); ap.add_argument("shots", nargs="?"); ap.add_argument("out", nargs="?"); ap.add_argument("--cuts", action="store_true"); ap.add_argument("--preview"); ap.add_argument("--crf", default="14"); a = ap.parse_args(); need_ffmpeg()
     if a.cuts: return cuts(a.src)
     if not a.shots or not (a.out or a.preview): ap.error("要有 shots.json 和輸出檔（或 --preview）")
-    W, H, fps, N = probe(a.src); S = json.load(open(a.shots, encoding="utf-8"))["shots"]; b = 0
+    W, H, fps, N = probe(a.src); S = json.load(open(a.shots, encoding="utf-8-sig"))["shots"]; b = 0
     for i, s in enumerate(S):
         s["a"] = b
         if s["to"] <= b: raise SystemExit(f"第 {i + 1} 個鏡頭的 to 要大於 {b}")

@@ -213,7 +213,7 @@ if __name__ == "__main__":
         sheet(T, a.grid[1])
     elif not a.notes or not (a.preview or a.out): ap.error("要有 notes.json，加上 --preview 或輸出檔名")
     else:
-        C = json.load(open(a.notes, encoding="utf-8")); N = Notes(a.video, C, W, H, fps, (a.font, 0) if a.font else default_fontfile())
+        C = json.load(open(a.notes, encoding="utf-8-sig")); N = Notes(a.video, C, W, H, fps, (a.font, 0) if a.font else default_fontfile())
         if a.preview:
             T = sorted({round((n["t"][0] + n["t"][1]) / 2, 2) for n in C["notes"]}) if not a.at else [float(x) for x in a.at.split(",")]
             sheet([stamp(N.draw(frame(t), t), t) for t in T], a.preview)

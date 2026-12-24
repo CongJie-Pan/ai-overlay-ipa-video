@@ -21,7 +21,7 @@ def fade(x, sr, sec):
 
 
 if a.cmd == "pack":
-    P = json.load(open(a.phrases, encoding="utf-8"))["phrases"]; y, sr = librosa.load(a.rec, sr=None, mono=True); os.makedirs(a.out, exist_ok=True)
+    P = json.load(open(a.phrases, encoding="utf-8-sig"))["phrases"]; y, sr = librosa.load(a.rec, sr=None, mono=True); os.makedirs(a.out, exist_ok=True)
     top = librosa.stft(y[:sr * 60], n_fft=2048); f = librosa.fft_frequencies(sr=sr, n_fft=2048); S = (np.abs(top) ** 2).mean(1)
     if sr >= 32000 and 10 * np.log10(S[(f > 9000) & (f < 14000)].mean() / S[(f > 1000) & (f < 4000)].mean() + 1e-20) < -60:
         print("⚠ 錄音 8 kHz 以上幾乎沒有聲音（像藍牙耳機或通話模式錄的），換聲後會沙啞。建議換成手機內建錄音 App、不接藍牙耳機重錄，再花點數。")

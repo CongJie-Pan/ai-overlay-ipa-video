@@ -44,7 +44,7 @@ fx=np.zeros(N)
 def pop(f=520,d=.11):t=np.arange(int(d*SR))/SR;return np.sin(2*np.pi*(f*t+f*2.2*t*t))*np.exp(-t*32)*np.minimum(1,t/.003)
 def slide(f0,f1,d):t=np.linspace(0,1,int(d*SR));f=f0*(f1/f0)**t;return np.sin(2*np.pi*np.cumsum(f)/SR)*np.sin(np.pi*t)**.8
 KIND={"pop":lambda:pop(),"up":lambda:slide(420,760,.22),"down":lambda:slide(560,330,.4),"ding":lambda:mallet(88)}
-E=[(t,KIND[k](),g) for t,k,g in (json.load(open(a.sfx,encoding="utf-8")) if a.sfx else [])]
+E=[(t,KIND[k](),g) for t,k,g in (json.load(open(a.sfx,encoding="utf-8-sig")) if a.sfx else [])]
 for t,x,g in E:put(fx,x,t,g)
 fx=fx+.12*fftconvolve(fx,ir)[:N]
 # 音量：音樂比人聲低，說話時再往下壓

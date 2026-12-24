@@ -11,7 +11,7 @@ ap.add_argument("--size", type=int, default=60); ap.add_argument("--marginv", ty
 ap.add_argument("--marginr", type=int, default=120); ap.add_argument("--maxchars", type=int, default=13)
 ap.add_argument("--font", default=default_font())
 a = ap.parse_args()
-P = json.load(open(a.placed, encoding="utf-8"))
+P = json.load(open(a.placed, encoding="utf-8-sig"))
 def parts_of(t, lim):
     parts = [t]
     while max(len(p) for p in parts) > lim:

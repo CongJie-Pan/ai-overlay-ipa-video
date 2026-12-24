@@ -72,7 +72,7 @@ if a.video:
 # 4 台詞：空白、大陸用字
 lines = []
 if a.text:
-    T = json.load(open(a.text, encoding="utf-8"))
+    T = json.load(open(a.text, encoding="utf-8-sig"))
     if isinstance(T, dict) or (T and "t" in T[0]):  # phrases.json（含沒有 groups 的舊格式）
         T = T["phrases"] if isinstance(T, dict) else T
         lines, pre = [(p["id"], p.get("sub") or p.get("t") or "") for p in T], "p"
@@ -100,7 +100,7 @@ else:
     rows += [(None, "台灣用字用語（OpenCC）", "沒有給 --text"), (None, "每段配音都在而且有聲音", "沒有給 --text")]
 # 6 配音排程
 if a.video and a.placed:
-    PL = sorted(json.load(open(a.placed, encoding="utf-8")), key=lambda p: p["vstart"])
+    PL = sorted(json.load(open(a.placed, encoding="utf-8-sig")), key=lambda p: p["vstart"])
     bad = [f'{p["id"]} 和 {q["id"]} 重疊' for p, q in zip(PL, PL[1:]) if q["vstart"] < p["vend"] - 0.02]
     bad += [f'{p["id"]} 超過片尾' for p in PL if p["vend"] > dur + 0.05]
     rows.append((not bad, "配音沒有重疊或超過片尾", "；".join(bad) or f"{len(PL)} 段"))

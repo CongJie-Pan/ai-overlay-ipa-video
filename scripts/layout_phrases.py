@@ -22,7 +22,7 @@ ap = argparse.ArgumentParser(); ap.add_argument("phrases"); ap.add_argument("voi
 ap.add_argument("--dur", type=float, required=True); ap.add_argument("--lufs", type=float, default=-16)
 ap.add_argument("--gap", type=float, default=0.12)
 a = ap.parse_args(); need_ffmpeg(); SR = 48000; tmp = tempfile.mkdtemp(); os.makedirs(a.out, exist_ok=True)
-C = json.load(open(a.phrases, encoding="utf-8")); P = {p["id"]: p for p in C["phrases"]}
+C = json.load(open(a.phrases, encoding="utf-8-sig")); P = {p["id"]: p for p in C["phrases"]}
 
 def load(i):
     f = (sorted(glob.glob(os.path.join(a.voice_dir, f"p{i:02d}.*"))) or [None])[0]
