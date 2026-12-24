@@ -118,6 +118,8 @@ maxchars = 13
 | 小Q 聲音「甲3」 | 台灣人念再換成 Skye，並對齊原版音色 | 製作端 |
 | V067 小梅老師・依配音生成（定稿） | 正面看鏡頭，嘴型、表情、手勢自然 | 製作端 |
 | V067 小梅老師・聲音「D」平靜慢速版 | 年輕、平穩，不激動 | 製作端 |
+| V007 鮑爾教授・整支（定稿） | 有自我介紹，手勢逐句配合台詞，踏板和後輪有圈出來 | 製作端 |
+| 鮑爾教授的聲音 Callum | 專業、穩，「主角」念ㄐㄧㄠˇ，聽起來是台灣口音 | 製作端 |
 | V067 加標記版 | 講到的部位有圈出來、標名稱，學生知道在哪裡 | 製作端 |
 | V038 Q 版機器人 | 口語、有語助詞，投入和可信度最高 | 學生 |
 | V038 卡通女老師的台灣真人聲音 | 三支裡聲音最清楚 | 學生 |
@@ -143,6 +145,10 @@ maxchars = 13
 | V067 小梅・身體側一邊 | 要朝正中間，面對鏡頭講話 | 製作端 |
 | V067 配音・整段一次念 | 太激動、太快，音質不好 | 製作端 |
 | V067 第一版沒有標記 | 講到前後輪沒有圈出來，學生不知道是哪裡 | 製作端 |
+| V007・開源模型配音整支 | 「糟透了」，改用 MiniMax | 製作端 |
+| V007 樣片 1 | 手勢太少，也沒有自我介紹 | 製作端 |
+| V007・擦車的橋段 | 不要，之後的影片也不要 | 製作端 |
+| V007 角色初稿 | 身材太壯，要一般一點 | 製作端 |
 | V038 嚴肅男老師 | 看起來很兇、一直講、沒有配樂更沉悶 | 學生 |
 | V038 AI 配音的捲舌、大陸腔 | 有學生因此不想再看 | 學生 |
 | V038 女老師只照念旁白 | 「不像教學」 | 學生 |
@@ -152,6 +158,7 @@ maxchars = 13
 - 角色的動作、台詞、配樂要是同一種個性。
 - 慢一點、有停頓，比塞滿好。
 - 講到什麼就要讓學生看到是什麼。
+- 手勢要有意思：說到什麼就比什麼，不要只是攤手。
 
 ## 怎麼更新
 - 每次接受或退回一個版本，就在該支影片的試作紀錄寫一句原因；負責人核可後才搬進這裡。
@@ -178,10 +185,10 @@ why = "V008 小梅老師：AI 把門把從中間畫到旁邊，和影片主題�
 
 [[q]]
 id = "seam"
-method = "C"
+method = "CF"
 who = "人"
 ask = "每個接縫前後 5 格都沒有露出真人，也沒有跳動嗎？（看接縫圖）"
-why = "V008 曾漏出 3 格真人，正常播放看不出來。"
+why = "V008 曾漏出 3 格真人；V007 題目卡前也漏過 1 格。正常播放看不出來。"
 
 [[q]]
 id = "extra"
@@ -247,6 +254,13 @@ ask = "講到的部位都有圈出來或標名稱，圈的位置正確，也沒�
 why = "V067 第一版沒有標記，學生不知道「前輪、後齒輪」是哪裡。"
 
 [[q]]
+id = "gesture"
+method = "DEF"
+who = "人"
+ask = "手勢有配合正在說的話，開頭也有說出角色的名字嗎？"
+why = "V053 試作 1 太單調；V007 樣片 1 手勢太少，也沒有自我介紹。"
+
+[[q]]
 id = "pace"
 method = ""
 who = "人"
@@ -304,7 +318,7 @@ why = "最後一題。這題不過，請寫一句原因。"
 （要做什麼、給誰看、為什麼。例：把 V008 0:00–1:04 的主持人換成嚴肅男老師，給國小六年級學生看，用來和小梅老師、小Q 比較。）
 
 ## 背景
-- 做法（A／B／C／D／E）：
+- 做法（A／B／C／D／E／F）：
 - 原片與範圍：
 - 原片授權（能不能改作、出處）：
 - 先讀的檔案：`taste.md`、同一支影片其他角色的試作紀錄與 `文案.md`
@@ -655,10 +669,10 @@ SKILL = Path(__file__).resolve().parent.parent
 ap = argparse.ArgumentParser(); ap.add_argument("video", nargs="?")
 ap.add_argument("--ref"); ap.add_argument("--dur", type=float); ap.add_argument("--text"); ap.add_argument("--voice-dir")
 ap.add_argument("--placed"); ap.add_argument("--seams", default=""); ap.add_argument("--compare", default="")
-ap.add_argument("--method", choices=["A", "B", "C", "D", "E"]); ap.add_argument("--out", default="檢查")
+ap.add_argument("--method", choices=["A", "B", "C", "D", "E", "F"]); ap.add_argument("--out", default="檢查")
 a = ap.parse_args(); need_ffmpeg()
 if not a.video and not a.text: sys.exit("請給成品影片，或用 --text 只查台詞和配音檔")
-if a.video and not a.method: sys.exit("檢查成品要加 --method A、B、C、D 或 E")
+if a.video and not a.method: sys.exit("檢查成品要加 --method A、B、C、D、E 或 F")
 if a.video and not os.path.exists(a.video): sys.exit(f"找不到 {a.video}")
 if a.compare and not a.ref: sys.exit("--compare 需要 --ref（對照用的原片）")
 STD = tomllib.load(open(SKILL / "ipa_standard.toml", "rb"))
@@ -876,6 +890,120 @@ subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", a.bg, "-i", a.overlay, "-i"
                 "-map", "[o]", "-map", "2:a", "-c:v", "libx264", "-crf", "20", "-preset", "veryfast",
                 "-c:a", "aac", "-b:a", "160k", "-t", f"{dur:.3f}", a.out], check=True)
 print("wrote", a.out)
+````
+
+## scripts/compose_behind.py
+
+````python
+#!/usr/bin/env python3
+"""做法 F：角色站在教具後面。每個鏡頭疊三層：沒有真人的背景 → 角色 → 去背的教具，教具會自然擋在角色前面。
+  找換鏡頭的格: compose_behind.py 原片.mp4 --cuts
+  預覽:         compose_behind.py 原片.mp4 shots.json --preview 預覽.jpg      每個鏡頭的第一格、中間、最後一格
+  輸出:         compose_behind.py 原片.mp4 shots.json out/shots.mp4           無聲、沒有字幕，長度和原片一樣
+
+shots.json（照順序寫，格數從 0 開始；每個鏡頭從上一個 to 接著開始，to 這一格不含在內）：
+{"shots": [
+  {"to": 472, "bg": "遠景背景.png", "char": "out/overlay.mov", "scale": 1.38, "at": [478, 22], "fg": "遠景教具.png", "keep": [[1610, 0, 1920, 1080]]},
+  {"to": 583, "bg": "近景背景.png", "char": "out/overlay.mov", "scale": 2.0, "at": [-101, -671], "fg": "近景教具.mov"},
+  {"to": 1034}]}
+- bg、fg：圖片（整個鏡頭不動），或和鏡頭一樣長的影片。fg 要有透明度：PNG，或 ProRes 4444、qtrle 的 mov。
+- char：matte_clips.py 的輸出；預設和整支影片同一條時間軸，另外從某一格開始就寫 "from"。
+- at：角色畫面左上角放在哪裡，可以是負的；scale：放大倍率。角色畫面的底部要超出畫面，才不會看到身體被切平。
+- keep：直接用原片的範圍 [x0, y0, x1, y1]，給側邊標籤這類會動的圖示用；裡面不能有真人或角色的手。
+- 沒有寫 char 的鏡頭（題目卡、教具照片）直接用原片。"""
+import argparse, json, subprocess
+import cv2, numpy as np
+from common import need_ffmpeg
+
+
+def probe(p):
+    s = json.loads(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-count_packets", "-show_entries", "stream=width,height,r_frame_rate,nb_read_packets", "-of", "json", p], capture_output=True, text=True, check=True).stdout)["streams"][0]
+    return s["width"], s["height"], s["r_frame_rate"], int(s["nb_read_packets"])
+
+
+def frames(p, start=0, alpha=False):
+    w, h, *_ = probe(p); c = 4 if alpha else 3; k = w * h * c
+    q = subprocess.Popen(["ffmpeg", "-v", "error", "-i", p, "-vf", f"select=gte(n\\,{start})", "-fps_mode", "passthrough", "-f", "rawvideo", "-pix_fmt", "bgra" if alpha else "bgr24", "-"], stdout=subprocess.PIPE)
+    try:
+        while len(b := q.stdout.read(k)) == k: yield np.frombuffer(b, np.uint8).reshape(h, w, c)
+    finally: q.kill(); q.stdout.close(); q.wait()
+
+
+def layer(p, alpha, size):
+    """圖片一直重複同一張，影片逐格讀。"""
+    if not p.lower().endswith((".png", ".jpg", ".jpeg", ".webp")):
+        if (z := probe(p))[:2] != size: raise SystemExit(f"{p} 是 {z[:2]}，要和原片一樣是 {size}")
+        yield from frames(p, 0, alpha); return
+    f = cv2.imdecode(np.fromfile(p, np.uint8), cv2.IMREAD_UNCHANGED if alpha else cv2.IMREAD_COLOR)
+    if f is None or f.shape[1::-1] != size or (alpha and f.shape[2] != 4): raise SystemExit(f"{p} 要是 {size}" + ("，而且有透明度" if alpha else ""))
+    while True: yield f
+
+
+def over(d, src, a):
+    a = a[..., None].astype(np.uint16); return ((d * (255 - a) + src.astype(np.uint16) * a + 127) // 255).astype(np.uint8)
+
+
+def place(f, s, W, H):
+    k = s.get("scale", 1); x, y = s.get("at", [0, 0]); f = f.copy(); f[..., :3] = f[..., :3].astype(np.uint16) * f[..., 3:] // 255
+    return cv2.warpAffine(f, np.float32([[k, 0, x], [0, k, y]]), (W, H), flags=cv2.INTER_AREA if k < .6 else cv2.INTER_CUBIC)
+
+
+def cuts(p):
+    old, hit = None, []
+    for n, f in enumerate(frames(p)):
+        g = cv2.resize(f, (320, 180), interpolation=cv2.INTER_AREA).astype(np.int16)
+        if old is not None and np.abs(g - old).mean() > 12:
+            if hit and n - hit[-1][1] == 1: hit[-1][1] = n
+            else: hit.append([n, n])
+        old = g
+    for x, y in hit: print(f"第 {x} 格換鏡頭" if x == y else f"第 {x}–{y} 格連續變動（轉場動畫或快速移動）")
+    print(f"共 {n + 1} 格。溶接、淡入不會列出來，要自己看；每個換鏡頭的前後各 2 格也要看圖確認。")
+
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument("src"); ap.add_argument("shots", nargs="?"); ap.add_argument("out", nargs="?"); ap.add_argument("--cuts", action="store_true"); ap.add_argument("--preview"); ap.add_argument("--crf", default="14"); a = ap.parse_args(); need_ffmpeg()
+    if a.cuts: return cuts(a.src)
+    if not a.shots or not (a.out or a.preview): ap.error("要有 shots.json 和輸出檔（或 --preview）")
+    W, H, fps, N = probe(a.src); S = json.load(open(a.shots, encoding="utf-8"))["shots"]; b = 0
+    for i, s in enumerate(S):
+        s["a"] = b
+        if s["to"] <= b: raise SystemExit(f"第 {i + 1} 個鏡頭的 to 要大於 {b}")
+        if "char" in s and "bg" not in s: raise SystemExit(f"第 {i + 1} 個鏡頭有 char 就要有 bg，否則真人會留在畫面裡")
+        b = s["to"]
+    if b != N: raise SystemExit(f"最後一個 to 是 {b}，原片有 {N} 格，要一樣")
+    enc = None if a.preview else subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", fps, "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", a.crf, "-pix_fmt", "yuv420p", a.out], stdin=subprocess.PIPE)
+    src = frames(a.src); shown = []
+    for i, s in enumerate(S):
+        n = s["to"] - s["a"]; want = {0, n // 2, n - 1}; R = {}
+        if "char" in s:
+            R = dict(bg=layer(s["bg"], False, (W, H)), char=frames(s["char"], s.get("from", s["a"]), True))
+            if "fg" in s: R["fg"] = layer(s["fg"], True, (W, H))
+        K = np.zeros((H, W), np.uint8)
+        for x0, y0, x1, y1 in s.get("keep", []): K[y0:y1, x0:x1] = 255
+        K = np.minimum(K, cv2.blur(K, (31, 31), borderType=cv2.BORDER_REPLICATE)) if K.any() else None
+        for j in range(n):
+            f = next(src); L = {k: next(v, None) for k, v in R.items()}
+            for k, v in L.items():
+                if v is None: raise SystemExit(f"第 {i + 1} 個鏡頭的 {k} 太短，只到第 {j} 格，這個鏡頭要 {n} 格")
+            if enc is None and j not in want: continue
+            d = f
+            if L:
+                c = place(L["char"], s, W, H); d = cv2.add((L["bg"].astype(np.uint16) * (255 - c[..., 3:]) // 255).astype(np.uint8), c[..., :3])
+                if "fg" in L: d = over(d, L["fg"][..., :3], L["fg"][..., 3])
+                if K is not None: d = over(d, f, K)
+            if enc: enc.stdin.write(d.tobytes())
+            else: t = cv2.resize(d, (640, round(640 * H / W)), interpolation=cv2.INTER_AREA); cv2.putText(t, str(s["a"] + j), (10, 28), 0, .9, (0, 0, 255), 2); shown.append(t)
+        for v in R.values(): v.close()
+    if enc:
+        enc.stdin.close()
+        if enc.wait(): raise SystemExit("ffmpeg 寫檔失敗")
+        print(f"wrote {a.out}（{N} 格）")
+    else:
+        while len(shown) % 3: shown.append(np.zeros_like(shown[0]))
+        cv2.imencode(".jpg", np.vstack([np.hstack(shown[k:k + 3]) for k in range(0, len(shown), 3)]))[1].tofile(a.preview); print("wrote", a.preview)
+
+
+if __name__ == "__main__": main()
 ````
 
 ## scripts/compose_sides.py
@@ -1988,6 +2116,9 @@ if "compose" in steps:
 segments.json（在 plan 之前寫好）：
 {"look": "角色外觀的英文描述，只寫想看到的樣子",
  "segments": [{"end": 14.4, "say": "這段的台詞", "tail": "這段最後約 2 秒的台詞", "act": "She opens one palm and nods."}, …]}
+  who：最外層可加 "who": "He"（預設 She），提示詞的代名詞會一起換；takes：每段做幾個版本，預設 1。
+  hands：最外層可加，取代預設的手勢描述，例如要讓手伸到身體外側、不被前面的教具擋住。
+  free：這段結尾不用回到站姿時寫 "free": true（後面剛好換鏡頭，或是最後一段），手勢可以做到最後一格。
   end：這段大約結束的秒數，選在句子之間；程式會在前後 0.7 秒內找最安靜、而且格數符合模型要求的位置。
 圖片：--image 是第一段的第一格，--last 是手放下的站姿，兩張都是 768×768 正面綠幕圖。
 輸出：/content/out/<名稱>.mp4（768×768、24 fps、無聲），照順序接起來就對得上配音。"""
@@ -2001,6 +2132,16 @@ MODELS = [("Comfy-Org/MiniMax-H3", "diffusion_models/minimax_h3_fl2va_pruned_int
           ("lightx2v/Minimax-h3-Turbo", "minimax_h3_fl2v_turbo_8step_v1.2_768p_comfyui_bf16.safetensors")]
 END = " Her elbows stay close to her body and her body keeps facing the camera. At the very end she lowers both arms calmly to her sides and smiles with closed lips."
 BRIDGE = "She finishes her sentence while both arms glide smoothly and slowly down to her sides in one continuous relaxed movement, and then she stands with relaxed arms and smiles with closed lips."
+
+
+HANDS = "Her hands keep gesturing with open palms as she explains, each hand with five natural fingers, staying below her chin. "
+
+
+def male(t):
+    """提示詞的女性代名詞換成男性。只換程式裡的固定句子，look、act、say 照使用者寫的。"""
+    import re
+    t = t.replace("and her hair sways slightly", "and he stays relaxed")
+    return re.sub(r"\b(She|she|Her|her)\b", lambda m: dict(She="He", she="he", Her="His", her="his")[m[0]], t)
 
 
 def plan(a):
@@ -2017,8 +2158,11 @@ def plan(a):
         n = c[0]; name = f"s{i + 1}"; b, e = round(n0 / FPS * sr), round((n0 + n) / FPS * sr); x = y[b:e]
         sf.write(f"{a.out}/{name}.wav", np.pad(x, (0, e - b - len(x))), sr)
         print(f"{name}: {n0 / FPS:6.2f}–{(n0 + n) / FPS:6.2f} 秒，{n} 格" + ("　⚠ 切點正在說話，請調整 end" if not last and loud(n0 + n) > .02 else ""))
-        jobs.append(dict(name=name, image=os.path.basename(a.image if i == 0 else a.last), last=os.path.basename(a.last), audio=f"{name}.wav",
-                         len=n, seed=21 + i, look=S["look"], act=s["act"] + END, say=s["say"], tail=s.get("tail", s["say"][-12:]))); n0 += n
+        he = S.get("who", "She") == "He"; T = S.get("takes", 1); free = bool(s.get("free"))
+        for k in range(T):
+            jobs.append(dict(name=name + (f"_v{k + 1}" if T > 1 else ""), image=os.path.basename(a.image if i == 0 else a.last), last=None if free else os.path.basename(a.last), audio=f"{name}.wav",
+                             len=n, seed=21 + i + 100 * k, look=S["look"], act=s["act"] + ("" if free else male(END) if he else END), say=s["say"], tail=s.get("tail", s["say"][-12:]), he=he, hands=S.get("hands")))
+        n0 += n
     for p in {a.image, a.last}: shutil.copy(p, a.out)
     json.dump(jobs, open(f"{a.out}/jobs.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1); print("把整個資料夾上傳到 Colab：", a.out)
 
@@ -2035,10 +2179,11 @@ def setup():
 
 
 def graph(j):
-    P = ("integrated_multimodal_description: [Shot 1] The first picture shows " + j["look"] + ". One continuous shot, locked static camera, medium shot. She stands in the same spot with the same drawing style, face, clothes and proportions the whole time, her body, shoulders and face pointing straight at the camera. The background is one flat solid pure green chroma-key screen (#00FF00) from edge to edge, the same bright green from the first frame to the last frame, and she is the only thing in the picture. "
-         "She is a real, warm classroom teacher talking to her students in Taiwanese Mandarin, and she is alive in every moment: her lips move naturally and moderately with each syllable of the speech, her eyebrows lift on important words, her eyes look straight into the lens and keep eye contact with the viewer, blinking naturally, her cheeks rise into a smile between phrases, her head nods and tilts, her shoulders and weight shift gently, she breathes, and her hair sways slightly. "
-         + ("" if j.get("bridge") else "Her hands keep gesturing with open palms as she explains, each hand with five natural fingers, staying below her chin. ")
-         + j["act"] + ' She says in a calm, friendly voice: "' + j["say"] + '" overall_soundscape: only her clear close voice in a quiet room. non_diegetic_music: N/A')
+    v = male if j.get("he") else str                # str：不改
+    P = (v("integrated_multimodal_description: [Shot 1] The first picture shows ") + j["look"] + v(". One continuous shot, locked static camera, medium shot. She stands in the same spot with the same drawing style, face, clothes and proportions the whole time, her body, shoulders and face pointing straight at the camera. The background is one flat solid pure green chroma-key screen (#00FF00) from edge to edge, the same bright green from the first frame to the last frame, and she is the only thing in the picture. "
+         "She is a real, warm classroom teacher talking to her students in Taiwanese Mandarin, and she is alive in every moment: her lips move naturally and moderately with each syllable of the speech, her eyebrows lift on important words, her eyes look straight into the lens and keep eye contact with the viewer, blinking naturally, her cheeks rise into a smile between phrases, her head nods and tilts, her shoulders and weight shift gently, she breathes, and her hair sways slightly. ")
+         + ("" if j.get("bridge") else j["hands"].strip() + " " if j.get("hands") else v(HANDS))
+         + j["act"] + v(' She says in a calm, friendly voice: "') + j["say"] + v('" overall_soundscape: only her clear close voice in a quiet room. non_diegetic_music: N/A'))
     f = [os.path.basename(m[1]) for m in MODELS]
     g = {"u": ("UNETLoader", dict(unet_name=f[0], weight_dtype="default")), "c": ("CLIPLoader", dict(clip_name=f[1], type="minimax", device="default")),
          "v": ("VAELoader", dict(vae_name=f[2])), "av": ("VAELoader", dict(vae_name=f[3])), "l": ("LoraLoaderModelOnly", dict(model=["u", 0], lora_name=f[4], strength_model=1.0)),
@@ -2051,6 +2196,7 @@ def graph(j):
          "k": ("SamplerCustomAdvanced", dict(noise=["n", 0], guider=["g", 0], sampler=["s", 0], sigmas=["b", 0], latent_image=["e", 1])),
          "d": ("VAEDecode", dict(samples=["k", 0], vae=["v", 0])), "cv": ("CreateVideo", dict(images=["d", 0], fps=FPS)),
          "o": ("SaveVideo", dict(video=["cv", 0], filename_prefix=j["name"], format="auto", codec="auto"))}
+    if not j.get("last"): del g["i2"], g["e"][1]["last_frame"]
     return {k: dict(class_type=t, inputs=x) for k, (t, x) in g.items()}
 
 
@@ -2101,13 +2247,13 @@ def run(a):
     for f in glob.glob(d + "/*.png") + glob.glob(d + "/*.wav"): shutil.copy(f, inp)
     start_comfy()
     for j in J:
-        if not (o := make(j)): continue
+        if not (o := make(j)) or not j.get("last"): continue      # free 的段落不回站姿，不用檢查結尾
         Q = frames(o); k = jump(Q, 14); print(f"[E] {j['name']} 結尾跳動 {k:.1f}", "正常" if k < SNAP else "，手突然放下，補拍", flush=True)
         if k < SNAP: continue
         s = len(Q) - TAIL; cv2.imwrite(f"{inp}{j['name']}_t.png", Q[s])
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{s / FPS:.4f}", "-i", inp + j["audio"], f"{inp}{j['name']}_t.wav"], stdin=subprocess.DEVNULL, check=True)
         for seed in (51, 52):
-            b = make(dict(j, name=f"{j['name']}_t{seed}", image=f"{j['name']}_t.png", audio=f"{j['name']}_t.wav", len=TAIL, seed=seed, bridge=1, act=BRIDGE, say=j["tail"]))
+            b = make(dict(j, name=f"{j['name']}_t{seed}", image=f"{j['name']}_t.png", audio=f"{j['name']}_t.wav", len=TAIL, seed=seed, bridge=1, act=male(BRIDGE) if j.get("he") else BRIDGE, say=j["tail"]))
             if b and (k := jump(frames(b), TAIL - 1)) < SNAP: print(f"[E] {j['name']} 補拍可用（{k:.1f}）：用 _t{seed} 取代最後 {TAIL} 格", flush=True); break
         else: print(f"[E] {j['name']} 補拍兩次都不行：把切換點移到原片換鏡頭的那一格，或換 seed 重做", flush=True)
     print("[E] ALL_DONE", flush=True)

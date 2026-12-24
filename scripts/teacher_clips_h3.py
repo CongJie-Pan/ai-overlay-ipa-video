@@ -10,6 +10,9 @@
 segments.json（在 plan 之前寫好）：
 {"look": "角色外觀的英文描述，只寫想看到的樣子",
  "segments": [{"end": 14.4, "say": "這段的台詞", "tail": "這段最後約 2 秒的台詞", "act": "She opens one palm and nods."}, …]}
+  who：最外層可加 "who": "He"（預設 She），提示詞的代名詞會一起換；takes：每段做幾個版本，預設 1。
+  hands：最外層可加，取代預設的手勢描述，例如要讓手伸到身體外側、不被前面的教具擋住。
+  free：這段結尾不用回到站姿時寫 "free": true（後面剛好換鏡頭，或是最後一段），手勢可以做到最後一格。
   end：這段大約結束的秒數，選在句子之間；程式會在前後 0.7 秒內找最安靜、而且格數符合模型要求的位置。
 圖片：--image 是第一段的第一格，--last 是手放下的站姿，兩張都是 768×768 正面綠幕圖。
 輸出：/content/out/<名稱>.mp4（768×768、24 fps、無聲），照順序接起來就對得上配音。"""
@@ -23,6 +26,16 @@ MODELS = [("Comfy-Org/MiniMax-H3", "diffusion_models/minimax_h3_fl2va_pruned_int
           ("lightx2v/Minimax-h3-Turbo", "minimax_h3_fl2v_turbo_8step_v1.2_768p_comfyui_bf16.safetensors")]
 END = " Her elbows stay close to her body and her body keeps facing the camera. At the very end she lowers both arms calmly to her sides and smiles with closed lips."
 BRIDGE = "She finishes her sentence while both arms glide smoothly and slowly down to her sides in one continuous relaxed movement, and then she stands with relaxed arms and smiles with closed lips."
+
+
+HANDS = "Her hands keep gesturing with open palms as she explains, each hand with five natural fingers, staying below her chin. "
+
+
+def male(t):
+    """提示詞的女性代名詞換成男性。只換程式裡的固定句子，look、act、say 照使用者寫的。"""
+    import re
+    t = t.replace("and her hair sways slightly", "and he stays relaxed")
+    return re.sub(r"\b(She|she|Her|her)\b", lambda m: dict(She="He", she="he", Her="His", her="his")[m[0]], t)
 
 
 def plan(a):
@@ -39,8 +52,11 @@ def plan(a):
         n = c[0]; name = f"s{i + 1}"; b, e = round(n0 / FPS * sr), round((n0 + n) / FPS * sr); x = y[b:e]
         sf.write(f"{a.out}/{name}.wav", np.pad(x, (0, e - b - len(x))), sr)
         print(f"{name}: {n0 / FPS:6.2f}–{(n0 + n) / FPS:6.2f} 秒，{n} 格" + ("　⚠ 切點正在說話，請調整 end" if not last and loud(n0 + n) > .02 else ""))
-        jobs.append(dict(name=name, image=os.path.basename(a.image if i == 0 else a.last), last=os.path.basename(a.last), audio=f"{name}.wav",
-                         len=n, seed=21 + i, look=S["look"], act=s["act"] + END, say=s["say"], tail=s.get("tail", s["say"][-12:]))); n0 += n
+        he = S.get("who", "She") == "He"; T = S.get("takes", 1); free = bool(s.get("free"))
+        for k in range(T):
+            jobs.append(dict(name=name + (f"_v{k + 1}" if T > 1 else ""), image=os.path.basename(a.image if i == 0 else a.last), last=None if free else os.path.basename(a.last), audio=f"{name}.wav",
+                             len=n, seed=21 + i + 100 * k, look=S["look"], act=s["act"] + ("" if free else male(END) if he else END), say=s["say"], tail=s.get("tail", s["say"][-12:]), he=he, hands=S.get("hands")))
+        n0 += n
     for p in {a.image, a.last}: shutil.copy(p, a.out)
     json.dump(jobs, open(f"{a.out}/jobs.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1); print("把整個資料夾上傳到 Colab：", a.out)
 
@@ -57,10 +73,11 @@ def setup():
 
 
 def graph(j):
-    P = ("integrated_multimodal_description: [Shot 1] The first picture shows " + j["look"] + ". One continuous shot, locked static camera, medium shot. She stands in the same spot with the same drawing style, face, clothes and proportions the whole time, her body, shoulders and face pointing straight at the camera. The background is one flat solid pure green chroma-key screen (#00FF00) from edge to edge, the same bright green from the first frame to the last frame, and she is the only thing in the picture. "
-         "She is a real, warm classroom teacher talking to her students in Taiwanese Mandarin, and she is alive in every moment: her lips move naturally and moderately with each syllable of the speech, her eyebrows lift on important words, her eyes look straight into the lens and keep eye contact with the viewer, blinking naturally, her cheeks rise into a smile between phrases, her head nods and tilts, her shoulders and weight shift gently, she breathes, and her hair sways slightly. "
-         + ("" if j.get("bridge") else "Her hands keep gesturing with open palms as she explains, each hand with five natural fingers, staying below her chin. ")
-         + j["act"] + ' She says in a calm, friendly voice: "' + j["say"] + '" overall_soundscape: only her clear close voice in a quiet room. non_diegetic_music: N/A')
+    v = male if j.get("he") else str                # str：不改
+    P = (v("integrated_multimodal_description: [Shot 1] The first picture shows ") + j["look"] + v(". One continuous shot, locked static camera, medium shot. She stands in the same spot with the same drawing style, face, clothes and proportions the whole time, her body, shoulders and face pointing straight at the camera. The background is one flat solid pure green chroma-key screen (#00FF00) from edge to edge, the same bright green from the first frame to the last frame, and she is the only thing in the picture. "
+         "She is a real, warm classroom teacher talking to her students in Taiwanese Mandarin, and she is alive in every moment: her lips move naturally and moderately with each syllable of the speech, her eyebrows lift on important words, her eyes look straight into the lens and keep eye contact with the viewer, blinking naturally, her cheeks rise into a smile between phrases, her head nods and tilts, her shoulders and weight shift gently, she breathes, and her hair sways slightly. ")
+         + ("" if j.get("bridge") else j["hands"].strip() + " " if j.get("hands") else v(HANDS))
+         + j["act"] + v(' She says in a calm, friendly voice: "') + j["say"] + v('" overall_soundscape: only her clear close voice in a quiet room. non_diegetic_music: N/A'))
     f = [os.path.basename(m[1]) for m in MODELS]
     g = {"u": ("UNETLoader", dict(unet_name=f[0], weight_dtype="default")), "c": ("CLIPLoader", dict(clip_name=f[1], type="minimax", device="default")),
          "v": ("VAELoader", dict(vae_name=f[2])), "av": ("VAELoader", dict(vae_name=f[3])), "l": ("LoraLoaderModelOnly", dict(model=["u", 0], lora_name=f[4], strength_model=1.0)),
@@ -73,6 +90,7 @@ def graph(j):
          "k": ("SamplerCustomAdvanced", dict(noise=["n", 0], guider=["g", 0], sampler=["s", 0], sigmas=["b", 0], latent_image=["e", 1])),
          "d": ("VAEDecode", dict(samples=["k", 0], vae=["v", 0])), "cv": ("CreateVideo", dict(images=["d", 0], fps=FPS)),
          "o": ("SaveVideo", dict(video=["cv", 0], filename_prefix=j["name"], format="auto", codec="auto"))}
+    if not j.get("last"): del g["i2"], g["e"][1]["last_frame"]
     return {k: dict(class_type=t, inputs=x) for k, (t, x) in g.items()}
 
 
@@ -123,13 +141,13 @@ def run(a):
     for f in glob.glob(d + "/*.png") + glob.glob(d + "/*.wav"): shutil.copy(f, inp)
     start_comfy()
     for j in J:
-        if not (o := make(j)): continue
+        if not (o := make(j)) or not j.get("last"): continue      # free 的段落不回站姿，不用檢查結尾
         Q = frames(o); k = jump(Q, 14); print(f"[E] {j['name']} 結尾跳動 {k:.1f}", "正常" if k < SNAP else "，手突然放下，補拍", flush=True)
         if k < SNAP: continue
         s = len(Q) - TAIL; cv2.imwrite(f"{inp}{j['name']}_t.png", Q[s])
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{s / FPS:.4f}", "-i", inp + j["audio"], f"{inp}{j['name']}_t.wav"], stdin=subprocess.DEVNULL, check=True)
         for seed in (51, 52):
-            b = make(dict(j, name=f"{j['name']}_t{seed}", image=f"{j['name']}_t.png", audio=f"{j['name']}_t.wav", len=TAIL, seed=seed, bridge=1, act=BRIDGE, say=j["tail"]))
+            b = make(dict(j, name=f"{j['name']}_t{seed}", image=f"{j['name']}_t.png", audio=f"{j['name']}_t.wav", len=TAIL, seed=seed, bridge=1, act=male(BRIDGE) if j.get("he") else BRIDGE, say=j["tail"]))
             if b and (k := jump(frames(b), TAIL - 1)) < SNAP: print(f"[E] {j['name']} 補拍可用（{k:.1f}）：用 _t{seed} 取代最後 {TAIL} 格", flush=True); break
         else: print(f"[E] {j['name']} 補拍兩次都不行：把切換點移到原片換鏡頭的那一格，或換 seed 重做", flush=True)
     print("[E] ALL_DONE", flush=True)
