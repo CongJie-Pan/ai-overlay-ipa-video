@@ -158,7 +158,7 @@ git clone --depth 1 https://github.com/CongJie-Pan/ai-overlay-ipa-video <資料�
 
 - **做法 F：角色站在教具後面，取代真人**（鏡頭固定、真人被教具擋住一部分，例：V007 鮑爾教授）
   - 把原片拆成「沒有真人的背景」和「去背的教具」，角色夾在中間，用做法 E 的方法生成。
-  - V007（43 秒）整支約花 1.1 Higgsfield 點＋3.6 Colab 單位，不含找聲音和試做。清背景要逐個鏡頭處理。
+  - V007（43 秒）整支約花 1.1 Higgsfield 點＋3.6 Colab 單位，不含找聲音和試做；之後修腳踏車、重新生成轉踏板的手再花 0.8 單位。清背景要逐個鏡頭處理。
 
 **標記（各做法共用）：** `annotate.py` 在講到的部位畫圈、標名稱、箭頭和動力傳遞順序，免費，預設要做。
 
@@ -241,6 +241,7 @@ IPA影片存檔 (組員製作)/
 | `scripts/mascot_overlay.py` | 做法 D：動作片段去背、照配音畫嘴 |
 | `scripts/teacher_clips_h3.py` | 做法 E：切段、在 Colab 依配音生成說話影片 |
 | `scripts/matte_clips.py` | 做法 E：AI 去背並接成一支透明影片 |
+| `scripts/prop_layer.py` | 做法 F：取乾淨畫面、描出教具零件、做去背的教具 |
 | `scripts/compose_behind.py` | 做法 F：找換鏡頭的格、把角色夾在背景和教具中間 |
 | `scripts/retime_bg.py` | 配音較慢時，分段放慢背景 |
 | `scripts/compose_sides.py` | 合成，角色可以換邊站 |
