@@ -32,6 +32,20 @@ def default_fontsdir():
     return "/usr/share/fonts"
 
 
+def default_fontfile():
+    """(粗體中文字型檔, 檔內編號)，給用 Pillow 畫字的腳本。"""
+    import glob
+    w = os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "Fonts")
+    for f, i in [(os.path.join(w, "msjhbd.ttc"), 0), ("/System/Library/Fonts/STHeiti Medium.ttc", 0)]:
+        if os.path.exists(f):
+            return f, i
+    for pat, i in [("NotoSansTC-Bold.*", 0), ("NotoSansCJKtc-Bold.*", 0), ("NotoSansCJK-Bold.ttc", 3), ("wqy-zenhei.ttc", 0)]:
+        hit = [f for d in ("/usr/share/fonts", os.path.expanduser("~/.fonts"), os.path.expanduser("~/.local/share/fonts")) for f in glob.glob(f"{d}/**/{pat}", recursive=True)]
+        if hit:
+            return hit[0], i
+    sys.exit("找不到中文粗體字型，請用 --font 指定字型檔")
+
+
 def filter_path(p):
     """Quote a file path for use inside an ffmpeg filter option (handles D:\\, spaces, Chinese, quotes)."""
     s = str(Path(p).resolve()).replace("\\", "/")

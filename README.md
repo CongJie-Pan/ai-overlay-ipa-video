@@ -118,14 +118,14 @@ git clone --depth 1 https://github.com/CongJie-Pan/ai-overlay-ipa-video <資料�
 | 2 | 原旁白轉成逐句時間表（faster-whisper），人工校對 | 自動＋組員 |
 | 3 | 依角色改寫腳本，**組員自己逐句確認** | AI＋組員 |
 | 4 | 逐句配音（先試聽 3–6 個候選聲音再選定） | 組員（Higgsfield） |
-| 5 | 角色畫面：做法 A／B（疊加），或做法 C（用 Flow 影片編輯把原片真人換成角色） | 組員（Flow）＋自動 |
+| 5 | 角色畫面：做法 A／B／D（疊加），或做法 C（用 Flow 影片編輯把原片真人換成角色） | 組員（Flow）＋自動 |
 | 6 | 對嘴（寫實角色 Sync Lipsync、簡單卡通 Wan 2.7） | 組員（Higgsfield）|
 | 7 | 合成：排配音 → 角色動畫 → 字幕 → 合成 | 自動 |
 | 8 | 跑 `check_output.py`，再把檢查表的是非題填完（過／不過） | 自動＋組員＋另一個 AI |
 | 9 | 寫試作紀錄 | 組員 |
 | 10 | 上傳到共用雲端自己名字的資料夾 | 組員 |
 
-### 三種角色做法
+### 五種角色做法
 
 - **做法 A：單張圖程式驅動**（適合 Q 版、簡單卡通）
   - 用一張綠幕角色圖，由程式依配音音量畫嘴巴開合、眨眼、輕微點頭。
@@ -148,7 +148,21 @@ git clone --depth 1 https://github.com/CongJie-Pan/ai-overlay-ipa-video <資料�
     - 組合成片後，照第 8 步檢查。
   - V008 0:00–1:04 範例約花 130 Higgsfield 點＋90–100 Flow 點。
 
-> **對嘴的目標：** 角色的嘴型要跟著新配音，字幕最後才上。寫實角色用 Sync Lipsync 3，簡單卡通角色用 Wan 2.7，做法 A 不用做。
+- **做法 D：AI 動作片段＋程式畫嘴**（卡通角色要有手勢和表情，例：V053 小Q）
+  - 在 Colab 用開源模型把一張角色圖變成綠幕動作片段，再由程式去背、照配音畫嘴。
+  - 動作片段可以存起來重複用。V053 約花 4.5 Higgsfield 點＋9.8 Colab 單位。
+
+- **做法 E：角色聽著配音生成**（半寫實老師，例：V067 小梅老師）
+  - 在 Colab 用開源模型，把配音和角色圖一起交給模型，嘴型、表情、手勢一次生成，再去背疊到影片上。
+  - V067（約 90 秒）整支約花 2.6 Higgsfield 點＋4.4 Colab 單位，不含試做。
+
+- **做法 F：角色站在教具後面，取代真人**（鏡頭固定、真人被教具擋住一部分，例：V007 鮑爾教授）
+  - 把原片拆成「沒有真人的背景」和「去背的教具」，角色夾在中間，用做法 E 的方法生成。
+  - V007（43 秒）整支約花 1.1 Higgsfield 點＋3.6 Colab 單位，不含找聲音和試做。清背景要逐個鏡頭處理。
+
+**標記（各做法共用）：** `annotate.py` 在講到的部位畫圈、標名稱、箭頭和動力傳遞順序，免費，預設要做。
+
+> **對嘴的目標：** 角色的嘴型要跟著新配音，字幕最後才上。寫實角色用 Sync Lipsync 3，簡單卡通角色用 Wan 2.7，做法 A、D、E、F 不用做。
 
 ### 常用指令
 
@@ -223,6 +237,17 @@ IPA影片存檔 (組員製作)/
 | `scripts/layout_phrases.py` | 做法 C：逐段排配音（對準原片開口、整組調速、統一響度） |
 | `scripts/paste_labels.py` | 做法 C：把原片固定圖示貼回 AI 重畫的畫面 |
 | `scripts/paste_prop.py` | 做法 C：把原片教具畫面貼回，保留角色的手 |
+| `scripts/mascot_clips_h3.py` | 做法 D：在 Colab 生成角色動作片段 |
+| `scripts/mascot_overlay.py` | 做法 D：動作片段去背、照配音畫嘴 |
+| `scripts/teacher_clips_h3.py` | 做法 E：切段、在 Colab 依配音生成說話影片 |
+| `scripts/matte_clips.py` | 做法 E：AI 去背並接成一支透明影片 |
+| `scripts/compose_behind.py` | 做法 F：找換鏡頭的格、把角色夾在背景和教具中間 |
+| `scripts/retime_bg.py` | 配音較慢時，分段放慢背景 |
+| `scripts/compose_sides.py` | 合成，角色可以換邊站 |
+| `scripts/annotate.py` | 標記教具：圈選、名稱、箭頭、順序條 |
+| `scripts/make_bgm.py` | 合成背景音樂和音效並混音 |
+| `scripts/record_pack.py` | 真人錄音換聲前打包、換聲後拆句 |
+| `scripts/voice_match.py`、`scripts/voice_clean.py` | 換聲後對齊原版音色、清雜訊 |
 | `scripts/check_output.py` | 成品檢查，產生檢查表、接縫圖、教具對照圖 |
 | `scripts/build_scripts_all.py` | 重新產生 `scripts_all.md` |
 | `scripts/common.py` | 跨作業系統共用函式（字型、路徑） |
@@ -243,7 +268,7 @@ IPA影片存檔 (組員製作)/
 
 ## 已知限制
 
-- 目前只在 V038、V008 上完整驗證過；Windows 上的安裝腳本與 ChatGPT／Gemini 的引導效果尚待組員實測。
+- 做法 A、B、C 在 V038、V008 上驗證過，做法 D 只做過 V053 一支，做法 E 只做過 V067 一支，做法 F 只做過 V007 一支，標記做過這兩支；Windows 上的安裝腳本與 ChatGPT／Gemini 的引導效果尚待組員實測。
 - 做法 A 的嘴型只跟音量開合，不分口型；只適用臉部簡單的卡通角色。
 - 做法 B 合併多句的片段，在句間停頓時嘴巴可能沒有完全閉上。
 - 字幕與角色位置以 1280×720、16:9 影片為準。
