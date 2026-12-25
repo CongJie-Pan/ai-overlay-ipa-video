@@ -5,7 +5,8 @@ Writes [{"id":1,"start":1.76,"end":5.60,"orig":"...","new":""}, ...]
 Check and fix the text by hand afterwards; then fill "new" with the rewritten line.
 """
 import common  # utf-8 console on Windows
-import sys, json, re, subprocess, argparse
+import os, sys, json, re, subprocess, argparse
+os.environ.setdefault("HF_HUB_DISABLE_XET", "1")  # 雲端環境常擋 xethub，改走一般下載
 import numpy as np
 from faster_whisper import WhisperModel
 

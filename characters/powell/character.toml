@@ -1,0 +1,7 @@
+# 鮑爾教授：中年男老師，站在教具後面用做法 F，站在旁邊用做法 E（都要 Google Colab 的 GPU）。
+name = "鮑爾教授"
+method = "F"
+base = "base.png"
+voice = "Higgsfield MiniMax，Callum"
+voice_id = "858499d9-fef5-40e1-bc29-b4dc661dc283"
+music = "calm"

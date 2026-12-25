@@ -31,6 +31,6 @@ elif shutil.which("fc-list"):
     found = font.lower() in subprocess.run(["fc-list"], capture_output=True, text=True).stdout.lower()
 else:
     found = os.path.isdir(fd)
-item(found, f"字幕字型 {font}（{fd}）", "安裝 Noto Sans CJK TC，或用 make_subs.py --font 指定已安裝的中文字型")
+item(found, f"字幕字型 {font}（{fd}）", "Linux／雲端：apt-get update 後裝 fonts-noto-cjk；其他系統安裝 Noto Sans CJK TC，或用 make_subs.py --font 指定已安裝的中文字型")
 print("\n全部通過，可以開始。" if ok else "\n請先補齊上面標「缺少」的項目。")
 sys.exit(0 if ok else 1)
