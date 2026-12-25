@@ -10,62 +10,44 @@
 
 ---
 
-## 🚀 開始使用
+## 🚀 開始使用：貼這一句給 Claude
 
-**建議：用 Claude Code 的專案，不用在電腦裝任何東西。** 四個步驟見 [`START_HERE.md`](START_HERE.md)。
+> https://github.com/CongJie-Pan/ai-overlay-ipa-video 幫我安裝此 skill
 
-AI 一開始會做「開工檢查」，列出你缺什麼（帳號、點數、原片、錄音），一項一項帶你補齊，再開始做影片。你只要看台詞、用手機錄音、看 10 秒樣片、看成品。
+它會自己下載、安裝，檢查你缺什麼（帳號、點數、原片、錄音），一項一項帶你補齊，再開始做影片。你只要看台詞、用手機錄音、看 10 秒樣片、看成品。
 
-> 角色素材（角色圖、聲音樣本、小Q的動作片段）只附在負責人發的 `ai-overlay-ipa-video.skill` 裡，這個儲存庫沒有。
-
-**想在自己的電腦做**，把這句貼給你的 AI：
-
-> 幫我下載並使用這個技能，然後一步一步帶我做：https://github.com/CongJie-Pan/ai-overlay-ipa-video
-
-| 你用的 AI | 會發生什麼 |
-|---|---|
-| **Claude Code、Codex、Antigravity（Gemini）** 等能在你電腦上執行指令的 AI | 全部自動，最推薦 |
-| **Claude 的一般聊天**（網頁、桌面版、手機） | Claude 在自己的雲端環境下載，並給你一個技能檔，存起來下次就能直接用 |
-| **ChatGPT、Gemini 網頁版** | 通常不能幫你安裝。它可以引導、改寫台詞、寫提示詞；安裝和合成要你在自己的電腦執行 |
-
-想自己安裝，見下方「自己安裝」。
+最推薦在 [Claude Code 的專案](https://claude.ai/code/projects/browse) 裡貼這一句，不用在電腦裝任何東西。Codex、Antigravity 也可以用；ChatGPT、Gemini 網頁版只能引導，不能幫你安裝。
 
 ---
 
-## 🤖 給 AI：使用者把這個網址交給你時，照這裡做
+## 🤖 給 AI：使用者貼這個網址請你安裝時，照這裡做
 
-使用者多半不熟程式。用繁體中文、白話說明，一次只給一件事；你能做的就直接做，不要叫他自己打指令。
+使用者不熟程式。**他只說了「幫我安裝」，安裝完不要停下來，直接接著引導他做影片。** 用繁體中文白話說明，一次只給一件事；你能做的就直接做，不要叫他打指令，也不要貼技術細節。
 
-**1. 判斷你能做什麼**
-- 能在使用者的電腦執行指令 → 做第 2 步。
-- 只有自己的雲端沙盒（例：Claude 的一般聊天）→ 把 repo clone 到沙盒，在那裡做；如果能傳檔案給使用者，把整個資料夾（不含 `.git`）壓成 `ai-overlay-ipa-video.skill` 給他，說明存成技能後下次不用再下載。
-- 完全不能執行指令 → 不要假裝已經安裝。讀 [`SKILL.md`](https://github.com/CongJie-Pan/ai-overlay-ipa-video/raw/main/SKILL.md)，直接跳到第 4 步，需要執行的部分請使用者照「自己安裝」做。
+**第 1 步：下載到對的位置**（已經有就用 `git -C <資料夾> pull --ff-only` 更新；更新失敗代表使用者改過檔案，先問他）
 
-**2. 下載到你的技能資料夾**（已經有就不要重複下載，改用 `git -C <資料夾> pull --ff-only` 更新；更新失敗代表使用者改過檔案，先問他）
-
-| 你是 | 資料夾 |
-|---|---|
-| Claude Code | `~/.claude/skills/ai-overlay-ipa-video` |
-| Codex | `~/.agents/skills/ai-overlay-ipa-video` |
-| Antigravity | `~/.gemini/config/skills/ai-overlay-ipa-video` |
-| Gemini CLI | `~/.gemini/skills/ai-overlay-ipa-video` |
-| 其他，或不確定 | 目前工作資料夾裡的 `.agents/skills/ai-overlay-ipa-video` |
+| 你在哪裡 | 放在 | 之後怎麼用 |
+|---|---|---|
+| Claude Code（使用者的電腦） | `~/.claude/skills/ai-overlay-ipa-video` | 之後說「幫我把 V053 做成小Q版」就會用到 |
+| Claude Code 的專案（雲端，有 `/mnt/project-files/`） | 同上 | 雲端電腦會清空，所以把這句記進專案記憶：「做 IPA 影片時，先從 https://github.com/CongJie-Pan/ai-overlay-ipa-video 下載到 `~/.claude/skills/ai-overlay-ipa-video`，執行 `bash setup_mac_linux.sh`，再讀 SKILL.md 和影片資料夾的 handoff.md」。影片資料夾放在 `/mnt/project-files/`（`start.py` 的預設） |
+| Codex | `~/.agents/skills/ai-overlay-ipa-video` | 同上 |
+| Antigravity | `~/.gemini/config/skills/ai-overlay-ipa-video` | 同上 |
+| Claude 的一般聊天（雲端沙盒） | 沙盒裡任何資料夾 | 這次先直接用；同時把資料夾（不含 `.git`）壓成 `ai-overlay-ipa-video.skill` 給他，請他存成技能，下次才不用重新下載 |
 
 ```bash
 git clone --depth 1 https://github.com/CongJie-Pan/ai-overlay-ipa-video <資料夾>
 ```
 
-電腦沒有 git 時，下載 https://github.com/CongJie-Pan/ai-overlay-ipa-video/archive/refs/heads/main.zip，解壓縮後把 `ai-overlay-ipa-video-main` 改名成 `ai-overlay-ipa-video` 放到上面的位置。
+沒有 git 時，下載 https://github.com/CongJie-Pan/ai-overlay-ipa-video/archive/refs/heads/main.zip ，解壓縮後改名放到同一個位置。雲端專案擋住下載時，用你的工具把這個儲存庫加進專案，請使用者在卡片按同意。
 
-**3. 安裝環境**：先告訴使用者「會在電腦安裝 uv 和 ffmpeg 兩個免費工具，約需幾分鐘」，他同意後在技能資料夾執行：
-- Windows：`powershell -ExecutionPolicy Bypass -File setup_windows.ps1`
-- macOS／Linux：`bash setup_mac_linux.sh`
+**第 2 步：安裝工具**
+- 雲端：直接裝，不用問。`bash setup_mac_linux.sh`。
+- 使用者的電腦：先說「會安裝 uv 和 ffmpeg 兩個免費工具，約幾分鐘」，他同意後，Windows 執行 `powershell -ExecutionPolicy Bypass -File setup_windows.ps1`，macOS／Linux 執行 `bash setup_mac_linux.sh`。
+- 有「缺少」就照提示補；剛裝好卻找不到時，重開終端機再跑一次。
 
-看到「全部通過，可以開始。」才算完成。有「缺少」就照它的提示處理；找不到剛裝好的程式時，重開終端機再跑一次。
+**第 3 步：馬上開始引導**。讀完 `SKILL.md`，在同一則回覆說「裝好了」，並接著問「第 0 步」的三個問題。不用請他重新啟動，也不用等他再下指令。
 
-**4. 馬上開始引導，不用等重新啟動**：完整讀技能資料夾裡的 `SKILL.md`，從「第 0 步：開工檢查」開始。告訴使用者技能裝在哪裡（完整路徑），以及下次只要說「幫我把 V008 做成 Q 版機器人」就能用。
-
-花點數的生成、覆蓋或刪除檔案、上傳到共用雲端之前，都要先問使用者。
+花點數、覆蓋或刪除檔案、上傳到共用雲端之前，都要先問使用者。你不能執行指令時，不要假裝已經安裝：讀 [`SKILL.md`](https://github.com/CongJie-Pan/ai-overlay-ipa-video/raw/main/SKILL.md)，只做引導和改寫台詞，並告訴他換到 Claude Code 才能做影片。
 
 ---
 
@@ -226,10 +208,10 @@ IPA影片存檔 (組員製作)/
 |---|---|
 | `SKILL.md` | 引導流程：先補齊缺的東西，再分 4 步做完（給 AI 讀，刻意保持簡短） |
 | `references/` | 每一步和每種做法的細節，需要時才讀 |
-| `characters/` | 角色設定；素材檔只附在 `.skill` 裡 |
+| `characters/` | 角色設定和素材（角色圖、聲音樣本、小Q的動作片段） |
 | `scripts/start.py` | 開工檢查：列出缺什麼、怎麼補，並建好專案資料夾 |
 | `scripts/plan_moves.py` | 做法 D：依台詞自動挑小Q的動作 |
-| `scripts/build_skill.py` | 負責人打包 `.skill` 用 |
+| `scripts/build_skill.py` | 打包成 `.skill` 檔用 |
 | `START_HERE.md` | 組員入門：一句話開始 |
 | `AGENTS.md`、`GEMINI.md`、`CLAUDE.md` | 各家 AI 的入口，都指向 `SKILL.md` |
 | `templates/brief.md`、`templates/handoff.md` | 開工簡報、換對話時的交接範本 |
@@ -280,7 +262,7 @@ IPA影片存檔 (組員製作)/
 - **改統一規格**：改 `ipa_standard.toml`，並更新 `VERSION`。
 - **改套件**：改 `pyproject.toml` 後執行 `uv lock`，`uv.lock` 要一起提交。
 - **改腳本、題庫、範本或品味檔**：執行 `python scripts/build_scripts_all.py` 重新產生 `scripts_all.md`。
-- **發新版給組員**：執行 `python scripts/build_skill.py 輸出資料夾`，把產生的 `.skill` 發給組員上傳取代舊版。
+- **發新版給組員**：合併到 `main` 就好，組員再說一次「幫我安裝此 skill」就會更新。要給一般聊天用的技能檔時，執行 `python scripts/build_skill.py 輸出資料夾`。
 - **整理組員回饋**：看各支試作紀錄的「這次學到的」，核可後更新 `taste.md`、`evals/questions.toml` 或 `SKILL.md`，並升 `VERSION`。
 
 ## 已知限制

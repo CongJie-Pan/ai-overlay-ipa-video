@@ -58,7 +58,7 @@ if __name__ == "__main__":
     info = {x["id"]: x for x in acts}; res = []
     for t0, t1, k, f0, f1, _ in plan(lines, acts, a.dur):
         clip = toml.parent / "clips" / f"{k}.mp4"
-        if not clip.exists(): raise SystemExit(f"找不到動作片段 {clip}。請向負責人要完整的技能檔（.skill），裡面有角色素材。")
+        if not clip.exists(): raise SystemExit(f"找不到動作片段 {clip}。請從 GitHub 重新下載技能，裡面有角色素材。")
         row = [t0, t1, str(clip), f0, f1]
         if info[k].get("skip"): row.append(info[k]["skip"])
         res.append(row); print(f'{t0:6.2f}-{t1:6.2f}  {k:6s} {info[k]["name"]}（{(t1 - t0) / (f1 / FPS):.2f} 倍時間）')

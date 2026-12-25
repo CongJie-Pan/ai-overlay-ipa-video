@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
-"""負責人用：把技能打包成 ai-overlay-ipa-video.skill（含角色素材），發給組員上傳到 Claude 帳號。
+"""把技能打包成 ai-overlay-ipa-video.skill（含角色素材），可以上傳到 Claude 帳號。
 用法: python scripts/build_skill.py 輸出資料夾
-儲存庫是公開的，沒有放角色素材（圖、聲音、動作片段）；打包前要先把素材放回 characters/，缺檔會停下來。
-素材可以從上一版 .skill 解壓縮取得（.skill 就是 zip）。
+缺角色素材時會停下來。
 """
 import subprocess, sys, tomllib, zipfile
 from pathlib import Path

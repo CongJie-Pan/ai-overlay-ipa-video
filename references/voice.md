@@ -26,7 +26,7 @@
     5. **清雜訊**：`uv run scripts/voice_clean.py 甲3.wav 甲3_清.wav`，附前後對照給組員聽。V053 定稿在「配音」（voice.md）之前另外用 DeepFilterNet 降噪過，這個腳本不含那一步。
     6. **拆句、排時間**：`uv run scripts/record_pack.py unpack 甲3_清.wav 換聲/packed.json voice --scale 0.95`，再照 C9 跑 `layout_phrases.py`。
     - 錄音和聲音都要本人同意；不要拿節目主持人的聲音去複製，只能參考說話方式。
-  - **用定案的聲音當樣本（小梅目前的聲音，V067 定稿）**：不用每次錄音。用 Higgsfield Seed Audio 1.5，`audio_references` 放定案的樣本（小梅是「D」，向負責人要），提示詞：
+  - **用定案的聲音當樣本（小梅目前的聲音，V067 定稿）**：不用每次錄音。用 Higgsfield Seed Audio 1.5，`audio_references` 放定案的樣本（小梅是「D」：`characters/xiaomei/voice_ref.wav`），提示詞：
     > 用 @Audio 1 的聲音，平靜緩慢地說：「〈台詞〉」
     - 每次只念 4–5 句，約 0.5–0.7 點，先報價。一次念整段、或調快語速，音質都被說不好。
     - 語氣要平靜、慢一點；V067 前兩版因為「太激動」「太快」重做，多花 3 點。先試一句給組員聽。
