@@ -1,0 +1,59 @@
+# 小Q：最簡單的預設角色。動作片段已附好，不用再生成；嘴巴由程式照配音畫。
+name = "小Q"
+method = "D"
+base = "base.png"
+voice_ref = "voice_ref.wav"      # 原版小Q的聲音，換聲後用 voice_match.py 對齊
+voice = "真人念，再用 Higgsfield voice_change 換成 Skye"
+voice_id = "1fb253b8-928b-4d29-a349-f242a71eaddf"
+music = "lively"
+
+# 動作：每段的頭尾都是同一個站姿，可以任意接。to 是最後一格（24 格是 1 秒）。
+# words 是自動挑動作用的字；台詞裡有這些字就優先用。想自己指定，在 script.json 那一句加 "act": "think"。
+[[acts]]
+id = "wave"
+name = "揮手打招呼、攤手"
+to = 92
+words = ["哈囉", "你好", "大家好", "同學好", "我是"]
+
+[[acts]]
+id = "look"
+name = "驚喜、指向畫面"
+to = 92
+words = ["你們看", "看", "這裡", "注意", "一樣"]
+
+[[acts]]
+id = "turn"
+name = "兩手轉圈、舉手"
+to = 120
+words = ["轉起來", "帶動", "帶一個", "接在一起", "滾", "動起來"]
+
+[[acts]]
+id = "think"
+name = "攤手、托下巴想"
+to = 116
+words = ["咦", "為什麼", "怎麼", "想", "猜", "嗎", "哪"]
+
+[[acts]]
+id = "cheer"
+name = "指著畫面、歡呼"
+to = 142
+words = ["竟然", "哇", "耶", "發現", "答對", "成功", "太棒"]
+
+[[acts]]
+id = "march"
+name = "踏步、指向畫面"
+to = 104
+words = ["腳踏車", "一起", "幫忙", "走", "生活"]
+
+[[acts]]
+id = "both"
+name = "左右伸手、攤手"
+to = 100
+skip = { "55" = 56 }
+words = ["不同", "不一樣", "還是", "兩邊", "左", "右", "比較"]
+
+[[acts]]
+id = "back"
+name = "拳頭前轉、後轉、揮手"
+to = 176
+words = ["往前", "往後", "前進", "後退", "再見", "下次"]

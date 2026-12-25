@@ -100,14 +100,18 @@ if __name__=="__main__":
     root=os.path.dirname(os.path.abspath(a.plan));plan=[x for x in json.load(open(a.plan,encoding="utf-8-sig")) if x[1]>a.t0 and x[0]<a.dur]
     if not plan:raise SystemExit("plan.json 在這段時間沒有任何片段")
     for x in plan:x[2]=os.path.join(root,x[2])
-    caps={p[2]:Cap(p[2]) for p in plan};tr={k:track(v.f) for k,v in caps.items()}
-    q0=key(next(iter(caps.values())).f[0]);ys=np.where(q0[...,3].max(1)>128)[0];sc=a.h/(ys[-1]-ys[0]);H0,W0=q0.shape[:2]
+    now=[None,None,None]
+    def load(k):  # 一次只留一段在記憶體，8 GB 的筆電也跑得動
+        if now[0]!=k:
+            now[:]=[None]*3;c=Cap(k);t=track(c.f);now[:]=[k,c,t]
+            print(os.path.basename(k),len(t),"沒抓到眼睛",sum(x is None for x in t),"沒抓到嘴",sum(x is not None and x["m"] is None for x in t),flush=True)
+        return now[1],now[2]
+    q0=key(load(plan[0][2])[0].f[0]);ys=np.where(q0[...,3].max(1)>128)[0];sc=a.h/(ys[-1]-ys[0]);H0,W0=q0.shape[:2]
     W,H=int(W0*sc)//2*2,int((ys[-1]+14)*sc)//2*2
-    for k,t in tr.items():print(k,len(t),"沒抓到眼睛",sum(x is None for x in t),"沒抓到嘴",sum(x is not None and x["m"] is None for x in t))
     p=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","bgra","-s",f"{W}x{H}","-r",str(FPS),"-i","-","-c:v","qtrle","-pix_fmt","argb",a.out],stdin=subprocess.PIPE)
     for i in range(round(a.t0*FPS),round(a.dur*FPS)):
-        t=i/FPS;s=next((x for x in plan if x[0]<=t<x[1]),plan[-1]);u=(t-s[0])/(s[1]-s[0]);k=int(round(s[3]+u*(s[4]-s[3])));k=min(max(k,0),len(caps[s[2]].f)-1);k=s[5].get(str(k),k) if len(s)>5 else k
-        rg=key(caps[s[2]].f[k]);T=tr[s[2]];x=T[k]
+        t=i/FPS;s=next((x for x in plan if x[0]<=t<x[1]),plan[-1]);u=(t-s[0])/(s[1]-s[0]);k=int(round(s[3]+u*(s[4]-s[3])));cap,T=load(s[2]);k=min(max(k,0),len(cap.f)-1);k=s[5].get(str(k),k) if len(s)>5 else k
+        rg=key(cap.f[k]);x=T[k]
         e=env[min(i,len(env)-1)];w=wid[min(i,len(wid)-1)]
         if x is not None:
             if x["bw"] is not None:

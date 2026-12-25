@@ -10,13 +10,17 @@
 
 ---
 
-## 🚀 開始使用：對你的 AI 說一句話
+## 🚀 開始使用
 
-把下面這句貼給你的 AI：
+**建議：用 Claude Code 的專案，不用在電腦裝任何東西。** 四個步驟見 [`START_HERE.md`](START_HERE.md)。
+
+AI 一開始會做「開工檢查」，列出你缺什麼（帳號、點數、原片、錄音），一項一項帶你補齊，再開始做影片。你只要看台詞、用手機錄音、看 10 秒樣片、看成品。
+
+> 角色素材（角色圖、聲音樣本、小Q的動作片段）只附在負責人發的 `ai-overlay-ipa-video.skill` 裡，這個儲存庫沒有。
+
+**想在自己的電腦做**，把這句貼給你的 AI：
 
 > 幫我下載並使用這個技能，然後一步一步帶我做：https://github.com/CongJie-Pan/ai-overlay-ipa-video
-
-它會下載、安裝，再問你要做哪支影片、想要什麼角色。你只要照它給的一個一個步驟做。
 
 | 你用的 AI | 會發生什麼 |
 |---|---|
@@ -59,7 +63,7 @@ git clone --depth 1 https://github.com/CongJie-Pan/ai-overlay-ipa-video <資料�
 
 看到「全部通過，可以開始。」才算完成。有「缺少」就照它的提示處理；找不到剛裝好的程式時，重開終端機再跑一次。
 
-**4. 馬上開始引導，不用等重新啟動**：完整讀技能資料夾裡的 `SKILL.md`，照「引導模式」做，從開場兩個問題開始。告訴使用者技能裝在哪裡（完整路徑），以及下次只要說「幫我把 V008 做成 Q 版機器人」就能用。
+**4. 馬上開始引導，不用等重新啟動**：完整讀技能資料夾裡的 `SKILL.md`，從「第 0 步：開工檢查」開始。告訴使用者技能裝在哪裡（完整路徑），以及下次只要說「幫我把 V008 做成 Q 版機器人」就能用。
 
 花點數的生成、覆蓋或刪除檔案、上傳到共用雲端之前，都要先問使用者。
 
@@ -94,7 +98,7 @@ git clone --depth 1 https://github.com/CongJie-Pan/ai-overlay-ipa-video <資料�
    - macOS／Linux：`bash setup_mac_linux.sh`
 
    看到「**全部通過，可以開始。**」才算完成。
-3. 把資料夾交給你的 AI，說：「請讀 SKILL.md，進入引導模式，一步一步帶我做。」網頁版 AI 就上傳 `SKILL.md` 和 `scripts_all.md`。
+3. 把資料夾交給你的 AI，說：「請讀 SKILL.md，一步一步帶我做。」網頁版 AI 就上傳 `SKILL.md` 和 `scripts_all.md`。
 
 <details>
 <summary>安裝檔跑不動時，手動安裝</summary>
@@ -135,7 +139,7 @@ git clone --depth 1 https://github.com/CongJie-Pan/ai-overlay-ipa-video <資料�
   - 再用 DTW 把嘴型對到最終配音上。
 
 - **做法 C：替換原片真人**（原片有主持人，例：V008 伯源哥哥 → 小梅老師）
-  - 流程分成 14 小步（SKILL.md「做法 C」C1–C14）：
+  - 流程分成 14 小步（`references/method-c.md` C1–C14）：
     - 畫鏡頭表，只換主持人露臉的鏡頭。
     - 去字幕和名牌。
     - 片頭停格溶接，並用分離音軌去掉主持人的打招呼聲。
@@ -145,12 +149,12 @@ git clone --depth 1 https://github.com/CongJie-Pan/ai-overlay-ipa-video <資料�
     - 保留原片背景音樂。
     - 每個鏡頭依角色選工具對嘴。
     - 全段上字幕，包括題目卡。
-    - 組合成片後，照第 8 步檢查。
+    - 組合成片後，照 `references/finish.md` 檢查。
   - V008 0:00–1:04 範例約花 130 Higgsfield 點＋90–100 Flow 點。
 
 - **做法 D：AI 動作片段＋程式畫嘴**（卡通角色要有手勢和表情，例：V053 小Q）
   - 在 Colab 用開源模型把一張角色圖變成綠幕動作片段，再由程式去背、照配音畫嘴。
-  - 動作片段可以存起來重複用。V053 約花 4.5 Higgsfield 點＋9.8 Colab 單位。
+  - 小Q有 8 段現成動作，`run.py` 會依台詞自動挑選，不用 Colab；做新動作才需要。V053 第一次製作約花 4.5 Higgsfield 點＋9.8 Colab 單位。
 
 - **做法 E：角色聽著配音生成**（半寫實老師，例：V067 小梅老師）
   - 在 Colab 用開源模型，把配音和角色圖一起交給模型，嘴型、表情、手勢一次生成，再去背疊到影片上。
@@ -169,6 +173,12 @@ git clone --depth 1 https://github.com/CongJie-Pan/ai-overlay-ipa-video <資料�
 ```bash
 # 查影片清單
 uv run scripts/lookup_video.py V038
+
+# 開工檢查：缺什麼、怎麼補
+uv run scripts/start.py V053 --character xiaoq --member 王小明
+
+# 先做 10 秒樣片
+uv run --project <本資料夾> <本資料夾>/scripts/run.py <角色資料夾>/config.toml --sample 10
 
 # 看進度和下一步
 uv run --project <本資料夾> <本資料夾>/scripts/run.py <角色資料夾>/config.toml --status
@@ -214,7 +224,12 @@ IPA影片存檔 (組員製作)/
 
 | 檔案 | 用途 |
 |---|---|
-| `SKILL.md` | 完整工作流程與「引導模式」規則（給 AI 讀） |
+| `SKILL.md` | 引導流程：先補齊缺的東西，再分 4 步做完（給 AI 讀，刻意保持簡短） |
+| `references/` | 每一步和每種做法的細節，需要時才讀 |
+| `characters/` | 角色設定；素材檔只附在 `.skill` 裡 |
+| `scripts/start.py` | 開工檢查：列出缺什麼、怎麼補，並建好專案資料夾 |
+| `scripts/plan_moves.py` | 做法 D：依台詞自動挑小Q的動作 |
+| `scripts/build_skill.py` | 負責人打包 `.skill` 用 |
 | `START_HERE.md` | 組員入門：一句話開始 |
 | `AGENTS.md`、`GEMINI.md`、`CLAUDE.md` | 各家 AI 的入口，都指向 `SKILL.md` |
 | `templates/brief.md`、`templates/handoff.md` | 開工簡報、換對話時的交接範本 |
@@ -265,11 +280,12 @@ IPA影片存檔 (組員製作)/
 - **改統一規格**：改 `ipa_standard.toml`，並更新 `VERSION`。
 - **改套件**：改 `pyproject.toml` 後執行 `uv lock`，`uv.lock` 要一起提交。
 - **改腳本、題庫、範本或品味檔**：執行 `python scripts/build_scripts_all.py` 重新產生 `scripts_all.md`。
+- **發新版給組員**：執行 `python scripts/build_skill.py 輸出資料夾`，把產生的 `.skill` 發給組員上傳取代舊版。
 - **整理組員回饋**：看各支試作紀錄的「這次學到的」，核可後更新 `taste.md`、`evals/questions.toml` 或 `SKILL.md`，並升 `VERSION`。
 
 ## 已知限制
 
-- 做法 A、B、C 在 V038、V008 上驗證過，做法 D 只做過 V053 一支，做法 E 只做過 V067 一支，做法 F 只做過 V007 一支，標記做過這兩支；Windows 上的安裝腳本與 ChatGPT／Gemini 的引導效果尚待組員實測。
+- 做法 A、B、C 在 V038、V008 上驗證過，做法 D 只做過 V053 一支（v0.17 的自動版也只用 V053 的材料跑過，換聲那一步沒有重跑），做法 E 只做過 V067 一支，做法 F 只做過 V007 一支，標記做過這兩支；Windows 上的安裝腳本與 ChatGPT／Gemini 的引導效果尚待組員實測。
 - 做法 A 的嘴型只跟音量開合，不分口型；只適用臉部簡單的卡通角色。
 - 做法 B 合併多句的片段，在句間停頓時嘴巴可能沒有完全閉上。
 - 字幕與角色位置以 1280×720、16:9 影片為準。

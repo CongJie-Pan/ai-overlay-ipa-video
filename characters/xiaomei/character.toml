@@ -1,0 +1,7 @@
+# 小梅老師：半寫實老師，用做法 E（要 Google Colab 的 GPU）。
+name = "小梅老師"
+method = "E"
+base = "base.png"                # 正面站姿綠幕圖，做法 E 的 --last
+voice_ref = "voice_ref.wav"      # 定案的聲音樣本「D」，當 Seed Audio 的 audio_references
+voice = "Higgsfield Seed Audio 1.5，用樣本「D」"
+music = "calm"

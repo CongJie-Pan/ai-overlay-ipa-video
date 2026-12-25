@@ -1,16 +1,18 @@
 # 組員從這裡開始
 
-對你的 AI 說這一句就好：
+最簡單的方式：用 Claude Code 的專案，不用在電腦裝任何東西。
 
-> 幫我下載並使用這個技能，然後一步一步帶我做：https://github.com/CongJie-Pan/ai-overlay-ipa-video
+1. 在 https://claude.ai/customize/skills/yours 上傳負責人發的 `ai-overlay-ipa-video.skill`。
+2. 在 https://claude.ai/customize/connectors 連接 Higgsfield（配音用，要有自己的帳號和點數）。
+3. 到 https://claude.ai/code/projects/browse 按「New project」，把原片上傳到 Context。
+4. 在專案裡說這一句：
 
-已經有這個資料夾的話，改說：
+> 用 ai-overlay-ipa-video 技能，一步一步帶我把 V053 做成小Q版。
 
-> 請讀這個資料夾的 SKILL.md，進入「引導模式」，一步一步帶我做。
+它會先檢查你缺什麼，一項一項帶你補齊，再開始做。
 
-它會問你要做哪支影片、想要什麼角色，之後每次只給你一個步驟。
+你只需要做四件事：看台詞、用手機錄音、看 10 秒樣片、看成品。其他由 AI 做。
 
-- 建議用能在你電腦上執行指令的 AI（Claude Code、Codex、Antigravity），步驟最少。
-- 做到一半要換對話時，請 AI 先寫交接檔 `handoff.md`；新對話說「接著做，先讀 handoff.md」。
+- 看不到「New project」，或想在自己的電腦做：把 `.skill` 交給 Claude Code、Codex 或 Antigravity，說「請讀裡面的 SKILL.md，一步一步帶我做」。
 - 卡住時，把畫面上的訊息整段貼給 AI。
-- 成果由你自己確認；完成後 AI 會提醒你上傳到共用雲端。
+- 換對話時說「接著做，先讀 handoff.md」。

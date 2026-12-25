@@ -9,7 +9,8 @@ script     = 'script.json'                      # 逐句時間表＋改寫台詞
 voice_dir  = 'voice'                            # s01.mp3、s02.mp3…
 out_dir    = 'out'                              # 中間檔
 output     = 'V038_機器人Q版.mp4'               # 成品
-method     = 'A'                                # A：單張圖程式驅動嘴型；B：AI 說話影片＋DTW 對嘴
+method     = 'A'                                # A：單張圖程式驅動嘴型；B：AI 說話影片＋DTW 對嘴；D：現成動作＋程式畫嘴
+# cover    = '300,900,1320,176'                 # 沒有去字幕背景時遮住原字幕：x,y,寬,高（背景影片的像素）
 # duration = 76.1                               # 不填就用背景影片長度
 
 [character]
@@ -18,6 +19,9 @@ height = 215                # 角色高度（px，以 1280×720 為準）；Q �
 # 做法 B 改用下面兩行：
 # groups = 'groups.json'    # [{"clip": "片段/c0.mp4", "ids": [1, 2]}, …]，clip 路徑相對 groups.json
 # crop   = '330,950,30,720' # 角色在 Veo 畫面中的範圍 x0,x1,y0,y1
+
+# 做法 D 用角色素材包（start.py 會自動寫好）：
+# pack   = 'xiaoq'
 
 [voice]
 lufs = -16                  # 統一響度；做研究比較時所有版本請用同一個值
@@ -29,3 +33,6 @@ marginr  = 120
 maxchars = 13
 # font     = 'Microsoft JhengHei'  # 不填就依作業系統自動選
 # fontsdir = 'C:\Windows\Fonts'
+
+# [music]
+# style = 'lively'          # 程式合成的配樂：lively、calm、none；不填就看角色素材包，沒有就不加
