@@ -4,10 +4,10 @@
 組員每人各做一次，專案不能共用給別人。AI 帶他一項一項做：
 
 1. **確認有 Projects**：打開 https://claude.ai/code/projects/browse ，要看得到「New project」。需要 Claude 付費方案；個人方案還在分批開放，看不到就先加入候補，暫時改用下面「在自己的電腦做」。
-2. **加入技能**：在 https://claude.ai/customize/skills/yours 上傳負責人發的 `ai-overlay-ipa-video.skill`（裡面有角色素材，GitHub 上沒有）。
-3. **連接 Higgsfield**：在 https://claude.ai/customize/connectors 加入並登入自己的帳號。Google Drive 可以一起連，方便讀影片清單。
-4. **建立專案**：按「New project」取名，在 Context 上傳原片（和去字幕背景）。不用加 GitHub 儲存庫。
-5. **開始**：在專案裡說「用 ai-overlay-ipa-video 技能，一步一步帶我把 V053 做成小Q版」。
+2. **建立專案**：按「New project」取名。
+3. **安裝**：在專案裡貼「https://github.com/CongJie-Pan/ai-overlay-ipa-video 幫我安裝此 skill」。AI 照 `README.md` 的「給 AI」裝好，接著開始引導。
+4. **連接 Higgsfield**：開工檢查發現沒連接時，請組員到 https://claude.ai/customize/connectors 加入並登入自己的帳號。Google Drive 可以一起連，方便讀影片清單。
+5. **上傳原片**：請組員直接傳到專案聊天，或放進專案的 Context。
 
 給 AI：
 - 雲端環境預設會擋住一些網站，`start.py` 會列出要加哪些網址。有修改環境的工具就直接提出，請組員在卡片按同意；沒有就請他到專案設定的 Environment，把網址加進 Allowed domains。
@@ -16,7 +16,7 @@
 - 組員上傳的錄音和影片可能沒有副檔名，直接用就可以。
 
 ## 在自己的電腦做
-- 組員只要對 AI 說「幫我下載並使用這個技能：https://github.com/CongJie-Pan/ai-overlay-ipa-video」；AI 照 `README.md` 開頭的「給 AI」做。技能資料夾已經在電腦上時，不用再下載一次，直接執行下面的安裝。
+- 組員只要對 AI 說「https://github.com/CongJie-Pan/ai-overlay-ipa-video 幫我安裝此 skill」；AI 照 `README.md` 開頭的「給 AI」做。技能資料夾已經在電腦上時，不用再下載一次，直接執行下面的安裝。
 - 本文提到的腳本或檔案在技能資料夾裡找不到時（例如帳號裡的技能只更新了 SKILL.md），從上面的儲存庫下載最新版來用，不要自己重寫。
 - 對組員說明路徑時，給完整的實際路徑（例：`C:\Users\小華\.claude\skills\ai-overlay-ipa-video`），不要只說 `~`。
 - Windows：在技能資料夾開終端機，執行 `powershell -ExecutionPolicy Bypass -File setup_windows.ps1`（用 winget 裝 uv 與完整版 ffmpeg，再 `uv sync --frozen`、跑環境檢查）。

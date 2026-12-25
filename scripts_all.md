@@ -768,7 +768,7 @@ uv run scripts/layout_phrases.py phrases.json voice out --dur 64.2
 V053（42.5 秒）實測：Higgsfield 4.5 點（換聲 3、角色圖 1.5）＋Colab 約 9.8 單位（含試做和重做）。需要 Colab Pro 的運算單位；沒有就用做法 A，或報價後用 Higgsfield 影片模型（Wan 2.7 每秒 1.5 點，42.5 秒約 65 點）。
 
 - **D1. 角色圖**：用生圖 AI 做 768×768 綠幕全身圖（正面、雙手放下、閉嘴微笑、眼睛是純黑橢圓），給組員確認後才往下。小Q 要全身、連指手套手、胸口沒有藍點、沒有眉毛。
-- **D2. 先找現成動作**：小Q 已有 8 段（揮手、指、轉手、思考、歡呼、搖擺、攤手、前後轉），附在負責人發的技能檔 `characters/xiaoq/clips/`，`plan_moves.py` 會依台詞自動挑（只用 V053 試過，還沒在第二支影片用）。動作片段沒有嘴型，嘴巴照配音另外畫。缺的動作才做 D3。
+- **D2. 先找現成動作**：小Q 已有 8 段（揮手、指、轉手、思考、歡呼、搖擺、攤手、前後轉），放在 `characters/xiaoq/clips/`，`plan_moves.py` 會依台詞自動挑（只用 V053 試過，還沒在第二支影片用）。動作片段沒有嘴型，嘴巴照配音另外畫。缺的動作才做 D3。
 - **D3. 生成動作**（Colab，`scripts/mascot_clips_h3.py`，模型 MiniMax H3，下載位置寫在腳本開頭）：
   - 先請組員確認要用哪個 Google 帳號。顯示卡直接先選 A100 或 G4，排不到才用 L4（A100 約快 3.5 倍）；一次只能開一台，做完馬上關機。不要自行升級方案。
   - 每段 4–8 秒，首尾都用同一張角色圖，片段才能任意接。先做一段給組員看，再排其他段，每段做 2 個版本挑好的。
@@ -958,10 +958,10 @@ V038 訪談中，學生對「捲舌、大陸腔」和讀音不同的反應很直
 組員每人各做一次，專案不能共用給別人。AI 帶他一項一項做：
 
 1. **確認有 Projects**：打開 https://claude.ai/code/projects/browse ，要看得到「New project」。需要 Claude 付費方案；個人方案還在分批開放，看不到就先加入候補，暫時改用下面「在自己的電腦做」。
-2. **加入技能**：在 https://claude.ai/customize/skills/yours 上傳負責人發的 `ai-overlay-ipa-video.skill`（裡面有角色素材，GitHub 上沒有）。
-3. **連接 Higgsfield**：在 https://claude.ai/customize/connectors 加入並登入自己的帳號。Google Drive 可以一起連，方便讀影片清單。
-4. **建立專案**：按「New project」取名，在 Context 上傳原片（和去字幕背景）。不用加 GitHub 儲存庫。
-5. **開始**：在專案裡說「用 ai-overlay-ipa-video 技能，一步一步帶我把 V053 做成小Q版」。
+2. **建立專案**：按「New project」取名。
+3. **安裝**：在專案裡貼「https://github.com/CongJie-Pan/ai-overlay-ipa-video 幫我安裝此 skill」。AI 照 `README.md` 的「給 AI」裝好，接著開始引導。
+4. **連接 Higgsfield**：開工檢查發現沒連接時，請組員到 https://claude.ai/customize/connectors 加入並登入自己的帳號。Google Drive 可以一起連，方便讀影片清單。
+5. **上傳原片**：請組員直接傳到專案聊天，或放進專案的 Context。
 
 給 AI：
 - 雲端環境預設會擋住一些網站，`start.py` 會列出要加哪些網址。有修改環境的工具就直接提出，請組員在卡片按同意；沒有就請他到專案設定的 Environment，把網址加進 Allowed domains。
@@ -970,7 +970,7 @@ V038 訪談中，學生對「捲舌、大陸腔」和讀音不同的反應很直
 - 組員上傳的錄音和影片可能沒有副檔名，直接用就可以。
 
 ## 在自己的電腦做
-- 組員只要對 AI 說「幫我下載並使用這個技能：https://github.com/CongJie-Pan/ai-overlay-ipa-video」；AI 照 `README.md` 開頭的「給 AI」做。技能資料夾已經在電腦上時，不用再下載一次，直接執行下面的安裝。
+- 組員只要對 AI 說「https://github.com/CongJie-Pan/ai-overlay-ipa-video 幫我安裝此 skill」；AI 照 `README.md` 開頭的「給 AI」做。技能資料夾已經在電腦上時，不用再下載一次，直接執行下面的安裝。
 - 本文提到的腳本或檔案在技能資料夾裡找不到時（例如帳號裡的技能只更新了 SKILL.md），從上面的儲存庫下載最新版來用，不要自己重寫。
 - 對組員說明路徑時，給完整的實際路徑（例：`C:\Users\小華\.claude\skills\ai-overlay-ipa-video`），不要只說 `~`。
 - Windows：在技能資料夾開終端機，執行 `powershell -ExecutionPolicy Bypass -File setup_windows.ps1`（用 winget 裝 uv 與完整版 ffmpeg，再 `uv sync --frozen`、跑環境檢查）。
@@ -1080,7 +1080,7 @@ dev\<影片ID>試作\
     5. **清雜訊**：`uv run scripts/voice_clean.py 甲3.wav 甲3_清.wav`，附前後對照給組員聽。V053 定稿在「配音」（voice.md）之前另外用 DeepFilterNet 降噪過，這個腳本不含那一步。
     6. **拆句、排時間**：`uv run scripts/record_pack.py unpack 甲3_清.wav 換聲/packed.json voice --scale 0.95`，再照 C9 跑 `layout_phrases.py`。
     - 錄音和聲音都要本人同意；不要拿節目主持人的聲音去複製，只能參考說話方式。
-  - **用定案的聲音當樣本（小梅目前的聲音，V067 定稿）**：不用每次錄音。用 Higgsfield Seed Audio 1.5，`audio_references` 放定案的樣本（小梅是「D」，向負責人要），提示詞：
+  - **用定案的聲音當樣本（小梅目前的聲音，V067 定稿）**：不用每次錄音。用 Higgsfield Seed Audio 1.5，`audio_references` 放定案的樣本（小梅是「D」：`characters/xiaomei/voice_ref.wav`），提示詞：
     > 用 @Audio 1 的聲音，平靜緩慢地說：「〈台詞〉」
     - 每次只念 4–5 句，約 0.5–0.7 點，先報價。一次念整段、或調快語速，音質都被說不好。
     - 語氣要平靜、慢一點；V067 前兩版因為「太激動」「太快」重做，多花 3 點。先試一句給組員聽。
@@ -2661,7 +2661,7 @@ if __name__ == "__main__":
     info = {x["id"]: x for x in acts}; res = []
     for t0, t1, k, f0, f1, _ in plan(lines, acts, a.dur):
         clip = toml.parent / "clips" / f"{k}.mp4"
-        if not clip.exists(): raise SystemExit(f"找不到動作片段 {clip}。請向負責人要完整的技能檔（.skill），裡面有角色素材。")
+        if not clip.exists(): raise SystemExit(f"找不到動作片段 {clip}。請從 GitHub 重新下載技能，裡面有角色素材。")
         row = [t0, t1, str(clip), f0, f1]
         if info[k].get("skip"): row.append(info[k]["skip"])
         res.append(row); print(f'{t0:6.2f}-{t1:6.2f}  {k:6s} {info[k]["name"]}（{(t1 - t0) / (f1 / FPS):.2f} 倍時間）')
@@ -3036,7 +3036,7 @@ def status():
         ("script", exists(script), "script.json（逐句時間表）", "轉錄原旁白（執行 run.py 會自動做），再對照原片修正 orig"),
         ("rewrite", bool(S) and not empty, f"改寫台詞 new（未填 {len(empty)} 句）" if S else "改寫台詞 new", "依角色改寫，填入 new，請組員逐句確認（references/script.md）"),
         ("voice_files", bool(S) and not missing, f"配音檔 s01…（缺 {len(missing)} 句）" if S else "配音檔 s01…", "配音，存成 voice/s01.mp3 …（references/voice.md）"),
-        ("char_src", char_src_ok, char_src, "準備角色素材（做法 A：綠幕圖；做法 B：Veo 片段＋groups.json；做法 D：向負責人要完整的技能檔 .skill）"),
+        ("char_src", char_src_ok, char_src, "準備角色素材（做法 A：綠幕圖；做法 B：Veo 片段＋groups.json；做法 D：從 GitHub 重新下載技能）"),
         ("sample", exists(base / "樣片.mp4") or exists(final), "10 秒樣片", "執行 run.py config.toml --sample 10，給組員看過、說可以才做整支"),
         ("voice", exists(out / "placed.json") and exists(out / "voice.wav"), "配音排好時間 out/voice.wav", "執行 run.py（自動）"),
         ("character", exists(out / "overlay.mov"), "角色動畫 out/overlay.mov", "執行 run.py（自動）"),
@@ -3117,7 +3117,7 @@ if "character" in steps:
         run("veo_lipsync.py", gfile, placed, voice, out, "--dur", dur, "--height", ch["height"], "--crop", ch.get("crop", "330,950,30,720"))
     elif method == "D":
         if not PACK or missing_clips():
-            sys.exit("找不到角色的動作片段。請向負責人要完整的技能檔（.skill），或照 references/method-d.md 自己生成。")
+            sys.exit("找不到角色的動作片段。請從 GitHub 重新下載技能，或照 references/method-d.md 自己生成。")
         w, h, fps = video_size(bg); moves = out / "plan.json"
         run("plan_moves.py", placed, pack / "character.toml", moves, "--dur", dur)
         run("mascot_overlay.py", voice, moves, overlay, "--dur", dur, "--height", round(ch["height"] * h / 720), "--fps", round(fps))
@@ -3273,7 +3273,7 @@ item(not deny, "雲端環境的網路設定", "在 Claude Code 專案的雲端�
 need = ["base.png"] + ([C["voice_ref"]] if C.get("voice_ref") else []) + [f"clips/{x['id']}.mp4" for x in C.get("acts", [])]
 gone = [f for f in need if not (SKILL / "characters" / kind / f).exists()]
 item(not gone, f"{C['name']}的素材（角色圖、聲音樣本{'、動作片段' if C.get('acts') else ''}）",
-     f"缺 {len(gone)} 個檔案。從 GitHub 下載的版本沒有附，請向負責人要完整的技能檔 ai-overlay-ipa-video.skill")
+     f"缺 {len(gone)} 個檔案。AI 從 https://github.com/CongJie-Pan/ai-overlay-ipa-video 重新下載技能，把 characters/ 補齊")
 item(has_v, "原片（有原旁白）", f"從 {row.get('影片網址') or '影片清單的網址'} 取得，要做的那一段存成 {video}。裁切可以用 ai-editing-ipa-video 技能")
 item(has_b and bg != video, "去字幕背景（同一段、沒有字幕和聲音）",
      (f"從 {link} 下載，存成 {bg}" if link else f"影片清單沒有連結，請向負責人要，存成 {bg}") + "。試作不用等：先用原片，把原字幕那一條遮住（config.toml 的 background 改成原片，再設 cover）", True)

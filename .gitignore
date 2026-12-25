@@ -8,5 +8,6 @@ out/
 *.mp3
 .DS_Store
 Thumbs.db
-# 角色素材只放在負責人發的技能檔（.skill）裡，儲存庫是公開的，不放
-characters/*/*.png
+# 角色素材要跟著儲存庫走，組員貼網址就能裝好
+!characters/*/voice_ref.wav
+!characters/*/clips/*.mp4

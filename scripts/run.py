@@ -112,7 +112,7 @@ def status():
         ("script", exists(script), "script.json（逐句時間表）", "轉錄原旁白（執行 run.py 會自動做），再對照原片修正 orig"),
         ("rewrite", bool(S) and not empty, f"改寫台詞 new（未填 {len(empty)} 句）" if S else "改寫台詞 new", "依角色改寫，填入 new，請組員逐句確認（references/script.md）"),
         ("voice_files", bool(S) and not missing, f"配音檔 s01…（缺 {len(missing)} 句）" if S else "配音檔 s01…", "配音，存成 voice/s01.mp3 …（references/voice.md）"),
-        ("char_src", char_src_ok, char_src, "準備角色素材（做法 A：綠幕圖；做法 B：Veo 片段＋groups.json；做法 D：向負責人要完整的技能檔 .skill）"),
+        ("char_src", char_src_ok, char_src, "準備角色素材（做法 A：綠幕圖；做法 B：Veo 片段＋groups.json；做法 D：從 GitHub 重新下載技能）"),
         ("sample", exists(base / "樣片.mp4") or exists(final), "10 秒樣片", "執行 run.py config.toml --sample 10，給組員看過、說可以才做整支"),
         ("voice", exists(out / "placed.json") and exists(out / "voice.wav"), "配音排好時間 out/voice.wav", "執行 run.py（自動）"),
         ("character", exists(out / "overlay.mov"), "角色動畫 out/overlay.mov", "執行 run.py（自動）"),
@@ -193,7 +193,7 @@ if "character" in steps:
         run("veo_lipsync.py", gfile, placed, voice, out, "--dur", dur, "--height", ch["height"], "--crop", ch.get("crop", "330,950,30,720"))
     elif method == "D":
         if not PACK or missing_clips():
-            sys.exit("找不到角色的動作片段。請向負責人要完整的技能檔（.skill），或照 references/method-d.md 自己生成。")
+            sys.exit("找不到角色的動作片段。請從 GitHub 重新下載技能，或照 references/method-d.md 自己生成。")
         w, h, fps = video_size(bg); moves = out / "plan.json"
         run("plan_moves.py", placed, pack / "character.toml", moves, "--dur", dur)
         run("mascot_overlay.py", voice, moves, overlay, "--dur", dur, "--height", round(ch["height"] * h / 720), "--fps", round(fps))

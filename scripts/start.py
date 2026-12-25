@@ -101,7 +101,7 @@ item(not deny, "雲端環境的網路設定", "在 Claude Code 專案的雲端�
 need = ["base.png"] + ([C["voice_ref"]] if C.get("voice_ref") else []) + [f"clips/{x['id']}.mp4" for x in C.get("acts", [])]
 gone = [f for f in need if not (SKILL / "characters" / kind / f).exists()]
 item(not gone, f"{C['name']}的素材（角色圖、聲音樣本{'、動作片段' if C.get('acts') else ''}）",
-     f"缺 {len(gone)} 個檔案。從 GitHub 下載的版本沒有附，請向負責人要完整的技能檔 ai-overlay-ipa-video.skill")
+     f"缺 {len(gone)} 個檔案。AI 從 https://github.com/CongJie-Pan/ai-overlay-ipa-video 重新下載技能，把 characters/ 補齊")
 item(has_v, "原片（有原旁白）", f"從 {row.get('影片網址') or '影片清單的網址'} 取得，要做的那一段存成 {video}。裁切可以用 ai-editing-ipa-video 技能")
 item(has_b and bg != video, "去字幕背景（同一段、沒有字幕和聲音）",
      (f"從 {link} 下載，存成 {bg}" if link else f"影片清單沒有連結，請向負責人要，存成 {bg}") + "。試作不用等：先用原片，把原字幕那一條遮住（config.toml 的 background 改成原片，再設 cover）", True)
